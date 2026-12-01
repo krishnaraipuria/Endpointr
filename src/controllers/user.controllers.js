@@ -11,6 +11,7 @@ const generateAccessAndrefreshAccess= async(userId)=>{
             const accesstoken=await user.generateAccessToken()
             const refreshtoken=await user.generateRefreshToken()
 
+            
             user.refreshToken=refreshtoken
             await user.save({validateBeforeSave: false})
 
@@ -54,5 +55,87 @@ const registerUser=asyncHandler(async(req,res)=>{
         new ApiResponse(200, createdUser, "User registered successfully")
     )
 })
+const loginUser=asyncHandler( async (req,res)=>{
+    const {username,email,password}=req.body;
+    if(!username && !email){
+        throw new ApiError(400,"username or password is required");
+    }
+    
+    const user = await User.findOne({
+        $or: [{username}, {email}]
+    })
 
-export {registerUser}
+    if(!user){
+        throw new ApiError(404,"User does not exist")
+    }
+
+    const ispasswordvalid=await user.isPasswordCorrect(password);
+
+    if(!ispasswordvalid){
+        throw new ApiError(401,"Password incorrect!!")
+    }
+
+    
+    const {accesstoken,refreshtoken}=await generateAccessAndrefreshAccess(user._id)
+    //console.log(accesstoken)
+    const loggedInuser= await User.findById(user._id).select(
+        "-password -refreshToken"
+    )
+
+    const options ={
+        httpOnly: true,
+        secure:true
+    }
+    return res.status(200).cookie("accesstoken",accesstoken,options)
+    .cookie("refreshtoken",refreshtoken,options)
+    .json(
+        new ApiResponse(200,{
+            user:loggedInuser,accesstoken,refreshtoken
+
+        },
+            "User logged in Successfully!!"
+        )
+    )
+})
+
+const refreshAccessToken=asyncHandler(async(req,res)=>{
+    
+    const incomingRefreshToken=req.cookies.refreshtoken || req.body.refreshtoken
+    // console.log(incomingRefreshToken)
+    if(!incomingRefreshToken){
+        throw new ApiError(401,"unauthorized request")
+    }
+    try {
+        const decodedtoken=jwt.verify(incomingRefreshToken,process.env.REFRESH_TOKEN_SECRET)
+    
+        const user=await User.findById(decodedtoken?._id)
+        if(!user){
+            throw new ApiError(401,"Invalid refresh token!!")
+        }
+    
+    
+        if(incomingRefreshToken!==user?.refreshToken){
+            throw new ApiError(401,"Refresh token is expired!!")
+        }
+        const options={
+            httpOnly:true,
+            secure:true
+        }
+    
+        const {accesstoken,refreshtoken}=await generateAccessAndrefreshAccess(user._id)
+        return res.status(200)
+        .cookie("accesstoken",accesstoken,options)
+        .cookie("refreshtoken",refreshtoken,options)
+        .json(
+            new ApiResponse(
+                200,
+                {accesstoken,refreshtoken},
+                "Access token refreshed"
+            )
+        )
+    } catch (error) {
+        throw new ApiError(401,error?.message || "Invalid refersh token!!")
+    }
+})
+
+export {registerUser,loginUser,refreshAccessToken}
