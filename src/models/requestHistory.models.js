@@ -1,0 +1,45 @@
+import mongoose, {Schema} from "mongoose";
+const requestHistorySchema= new Schema(
+    {
+        userId:{
+            type:mongoose.Schema.Types.ObjectId,
+            ref:"User",
+            required:true
+        },
+        method:{
+            type:String,
+            required:true
+        },
+        url:{
+            type:String,
+            required:true
+        },
+        sendData:{
+            headers:{
+                type:Schema.Types.Mixed,
+                default:{},
+            },
+            body:{
+                type:Schema.Types.Mixed,
+                default:null,
+            },
+            params:{
+                type:Schema.Types.Mixed,
+                default:{},
+            }
+        },
+        responseData:{
+            type:Schema.Types.Mixed,
+            required:true,
+        },
+        timeTaken:{
+            type:Number,
+            required:true
+        },
+        statusCode:{
+            type:Number,
+            required:true
+        }
+    },{timestamps:true}
+)
+export const RequestHistory=mongoose.model("RequestHistory",requestHistorySchema);

@@ -20,7 +20,8 @@ const validateUrl=(url)=>{
 }
 
 
-const executeHttpRequest=async({method,url,headers,body,params})=>{
+
+const executeHttpRequest=async({method,url,headers={},body,params={}})=>{
     try{
         const validateurl=validateUrl(url);
 
