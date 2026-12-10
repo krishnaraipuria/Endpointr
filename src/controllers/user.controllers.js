@@ -98,6 +98,34 @@ const loginUser=asyncHandler( async (req,res)=>{
     )
 })
 
+
+const logoutUser= asyncHandler(async(req,res)=>{
+    await User.findByIdAndUpdate(
+        req.user._id,
+        {
+            $unset:{
+                refreshToken:1
+            }
+        },
+        {
+            new:true
+        }
+    )
+
+    const options={
+        httpOnly:true,
+        secure:true
+    }
+
+    return res.status(200)
+    .clearCookie("accesstoken",options)
+    .clearCookie("refreshtoken",options)
+    .json(
+        new ApiResponse(200,{},"User logged Out!!!")
+    )
+})
+
+
 const refreshAccessToken=asyncHandler(async(req,res)=>{
     
     const incomingRefreshToken=req.cookies.refreshtoken || req.body.refreshtoken
@@ -138,4 +166,4 @@ const refreshAccessToken=asyncHandler(async(req,res)=>{
     }
 })
 
-export {registerUser,loginUser,refreshAccessToken}
+export {registerUser,loginUser,logoutUser,refreshAccessToken}
