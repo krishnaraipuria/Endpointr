@@ -1,0 +1,73 @@
+import {ApiError} from "../utils/ApiError.js";
+import {asyncHandler} from "../utils/asyncHandler.js";
+import {ApiResponse} from "../utils/ApiResponse.js";
+import {Request} from "../models/request.model.js"
+
+const addRequestInCollections=asyncHandler(async(req,res)=>{
+    const {collectionId}=req.params;
+    let {name,description}=req.body;
+    if(!name){
+        name="New Request"
+    }
+    const user=req.user?._id;
+    if(!collectionId){
+        throw new ApiError(400, "CollectionId is required")
+    }
+    const NewRequest=await Request.create({
+        collectionId:collectionId,
+        name:name,
+        description:description,
+    })
+    res.status(201).json(new ApiResponse(201,NewRequest, "Request added successfully"))
+})
+
+const UpdateRequest=asyncHandler(async(req,res)=>{
+    const {requestId,collectionId}=req.params;
+    let{name,description,method,url,headers,body,params}=req.body;
+    if(!collectionId){
+        throw new ApiError(400, "CollectionId is required")
+    }
+    if(!requestId){
+        throw new ApiError(400, "RequestId is required")
+    }
+    const request=await Request.findByIdAndUpdate(
+        requestId,
+        {
+            name:name,
+            description:description,
+            url:url,
+            method:method,
+            headers:headers,
+            body:body,
+            params:params
+        }
+    )
+    res.status(200).json(new ApiResponse(200,request, "Request updated successfully"))
+})
+const deleteRequest=asyncHandler(async(req,res)=>{
+    const {requestId,collectionId}=req.params;
+    if(!collectionId){
+        throw new ApiError(400, "CollectionId is required")
+    }
+    if(!requestId){
+        throw new ApiError(400, "RequestId is required")
+    }
+    const request=await Request.findByIdAndDelete(requestId);
+    res.status(200).json(new ApiResponse(200,request, "Request deleted successfully"))
+})
+
+const getRequestById=asyncHandler(async(req,res)=>{
+    const {requestId,collectionId}=req.params;
+    if(!collectionId){
+        throw new ApiError(400, "CollectionId is required")
+    }
+    if(!requestId){
+        throw new ApiError(400, "RequestId is required")
+    }
+    const request=await Request.findById(requestId);
+    if(!request){
+        throw new ApiError(404, "Request not found")
+    }
+    res.status(200).json(new ApiResponse(200,request, "Request fetched successfully"))
+})
+export {addRequestInCollections,UpdateRequest,deleteRequest,getRequestById}

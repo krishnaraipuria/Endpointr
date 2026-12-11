@@ -19,12 +19,15 @@ import healthcheckRouter from "./routes/healthcheck.routes.js"
 import userRouter from "./routes/user.routes.js"
 import requestRouter from "./routes/request.routes.js"
 import historyRouter from "./routes/history.routes.js"
+import collectionRouter from "./routes/collection.routes.js"
+import requestsRouter from "./routes/requests.routes.js"
 
 app.use("/api/v1/healthcheck", healthcheckRouter)
 app.use("/api/v1/users", userRouter)
 app.use("/api/v1/requests", requestRouter)
 app.use("/api/v1/history", historyRouter)
-
+app.use("/api/v1/collections", collectionRouter)
+app.use("/api/v1/requests", requestsRouter)
 
 app.use(errorHandler);
 
