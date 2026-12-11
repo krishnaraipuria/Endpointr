@@ -1,6 +1,6 @@
 import {Router} from "express"
 import { verifyJWT } from "../middlewares/auth.middleware.js";
-import {addRequestInCollections,UpdateRequest,deleteRequest,getRequestById} from "../controllers/requests.controllers.js"
+import {addRequestInCollections,UpdateRequest,deleteRequest,getRequestById,getAllRequestsByCollectionId} from "../controllers/requests.controllers.js"
 
 const router = Router()
 
@@ -10,5 +10,6 @@ router.route("/get/:collectionId/:requestId").get(getRequestById)
 router.route("/add/:collectionId").post(addRequestInCollections)
 router.route("/update/:collectionId/:requestId").patch(UpdateRequest)
 router.route("/delete/:collectionId/:requestId").delete(deleteRequest)
+router.route("/getAll/:collectionId").get(getAllRequestsByCollectionId)
 
 export default router

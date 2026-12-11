@@ -30,7 +30,10 @@ const executeHttpRequest=async({method,url,headers={},body,params={}})=>{
         })
         const options={
             method,
-            headers,
+            headers:{
+                "Content-Type":"application/json",
+                ...headers
+            },
             signal: AbortSignal.timeout(10000),
             redirect: "manual"
         }

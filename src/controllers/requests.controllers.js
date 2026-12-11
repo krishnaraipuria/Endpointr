@@ -76,4 +76,17 @@ const getRequestById=asyncHandler(async(req,res)=>{
     }
     res.status(200).json(new ApiResponse(200,request, "Request fetched successfully"))
 })
-export {addRequestInCollections,UpdateRequest,deleteRequest,getRequestById}
+
+const getAllRequestsByCollectionId=asyncHandler(async(req,res)=>{
+    const {collectionId}=req.params;
+    if(!collectionId){
+        throw new ApiError(400, "CollectionId is required")
+    }
+    const requests=await Request.find({collectionId:collectionId});
+    if(!requests){
+        throw new ApiError(404, "Requests not found")
+    }
+    res.status(200).json(new ApiResponse(200,requests, "Requests fetched successfully"))
+})
+
+export {addRequestInCollections,UpdateRequest,deleteRequest,getRequestById,getAllRequestsByCollectionId}
