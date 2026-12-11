@@ -1,7 +1,7 @@
 import {ApiError} from "../utils/ApiError.js";
 import {asyncHandler} from "../utils/asyncHandler.js";
 import {ApiResponse} from "../utils/ApiResponse.js";
-import {Request} from "../models/request.model.js"
+import {Request} from "../models/requests.models.js"
 
 const addRequestInCollections=asyncHandler(async(req,res)=>{
     const {collectionId}=req.params;
@@ -42,6 +42,9 @@ const UpdateRequest=asyncHandler(async(req,res)=>{
             params:params
         }
     )
+    if(!request){
+        throw new ApiError(404, "Request not found")
+    }
     res.status(200).json(new ApiResponse(200,request, "Request updated successfully"))
 })
 const deleteRequest=asyncHandler(async(req,res)=>{
@@ -53,6 +56,9 @@ const deleteRequest=asyncHandler(async(req,res)=>{
         throw new ApiError(400, "RequestId is required")
     }
     const request=await Request.findByIdAndDelete(requestId);
+    if(!request){
+        throw new ApiError(404, "Request not found")
+    }
     res.status(200).json(new ApiResponse(200,request, "Request deleted successfully"))
 })
 

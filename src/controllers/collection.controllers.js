@@ -2,7 +2,7 @@ import {ApiError} from "../utils/ApiError.js";
 import {Collection} from "../models/collection.models.js";
 import {asyncHandler} from "../utils/asyncHandler.js";
 import {ApiResponse} from "../utils/ApiResponse.js";
-import {Request} from "../models/request.model.js"
+import {Request} from "../models/requests.models.js"
 import {Folder} from "../models/folder.models.js"
 
 const createCollection=asyncHandler(async(req,res)=>{

@@ -24,7 +24,7 @@ import requestsRouter from "./routes/requests.routes.js"
 
 app.use("/api/v1/healthcheck", healthcheckRouter)
 app.use("/api/v1/users", userRouter)
-app.use("/api/v1/requests", requestRouter)
+app.use("/api/v1/request", requestRouter)
 app.use("/api/v1/history", historyRouter)
 app.use("/api/v1/collections", collectionRouter)
 app.use("/api/v1/requests", requestsRouter)
