@@ -15,6 +15,7 @@ const executeRequest=asyncHandler(async(req,res)=>{
     const normalizedMethod=method.toUpperCase();
     
     const response=await executeHttpRequest({
+        userId:req.user._id,
         method:normalizedMethod,
         url,
         headers,

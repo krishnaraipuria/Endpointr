@@ -1,5 +1,5 @@
 import {ApiError} from "../utils/ApiError.js";
-
+import {extractCookiesFromHeader,saveCookies,getMatchingCookies,buildCookieHeader} from "./cookieManager.service.js";
 const validateUrl=(url)=>{
     let validatedUrl;
     try{
@@ -21,19 +21,26 @@ const validateUrl=(url)=>{
 
 
 
-const executeHttpRequest=async({method,url,headers={},body,params={}})=>{
+const executeHttpRequest=async({userId,method,url,headers={},body,params={}})=>{
     try{
         const validateurl=validateUrl(url);
 
         Object.keys(params || {}).forEach((key)=>{
             validateurl.searchParams.append(key,params[key])
         })
+        const cookies=await getMatchingCookies(userId,validateurl.href);
+        const cookieHeader=buildCookieHeader(cookies);
+        const requestHeaders= new Headers(headers);
+
+        if(body!==null && body!==undefined && !requestHeaders.has("Content-Type")){
+            requestHeaders.set("Content-Type","application/json")
+        }
+        if(cookieHeader && !requestHeaders.has("Cookie")){
+            requestHeaders.set("Cookie",cookieHeader);
+        }
         const options={
             method,
-            headers:{
-                "Content-Type":"application/json",
-                ...headers
-            },
+            headers:requestHeaders,
             signal: AbortSignal.timeout(10000),
             redirect: "manual"
         }
@@ -43,8 +50,17 @@ const executeHttpRequest=async({method,url,headers={},body,params={}})=>{
         const startTime=Date.now();
         const response=await fetch(validateurl,options);
         const endTime=Date.now();
+
         const responseTime=endTime-startTime;
 
+        const setCookieHeaders=response.headers.getSetCookie();
+
+        const extractedCookies=extractCookiesFromHeader(setCookieHeaders,validateurl.href);
+
+        for(const cookie of extractedCookies){
+            await saveCookies(userId,cookie.name,cookie.value,cookie.domain,cookie.path,cookie.expiresAt,cookie.secure,cookie.httpOnly,cookie.sameSite,cookie.hostOnly)
+            // console.log("cookie:", cookie.name);
+        }
         const responseText=await response.text();
         let responseData;
 
