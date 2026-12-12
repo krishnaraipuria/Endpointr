@@ -2,6 +2,9 @@ import {ApiError} from "../utils/ApiError.js";
 import {asyncHandler} from "../utils/asyncHandler.js";
 import {ApiResponse} from "../utils/ApiResponse.js";
 import {Request} from "../models/requests.models.js"
+import {Folder} from "../models/folder.models.js";
+import {Collection} from "../models/collection.models.js";
+
 
 const addRequestInCollections=asyncHandler(async(req,res)=>{
     const {collectionId}=req.params;
@@ -89,4 +92,36 @@ const getAllRequestsByCollectionId=asyncHandler(async(req,res)=>{
     res.status(200).json(new ApiResponse(200,requests, "Requests fetched successfully"))
 })
 
-export {addRequestInCollections,UpdateRequest,deleteRequest,getRequestById,getAllRequestsByCollectionId}
+const AddNewrequestToFolder=asyncHandler(async(req,res)=>{
+    const {folderId,collectionId}=req.params;
+    let {name,description}=req.body;
+    if(!collectionId){
+        throw new ApiError(400, "CollectionId is required")
+    }
+    if(!folderId){
+        throw new ApiError(400, "FolderId is required")
+    }
+    const isExistingCollection=await Collection.findById(collectionId);
+    if(!isExistingCollection){
+        throw new ApiError(404, "Collection not found")
+    }
+
+    const isExistingFolder=await Folder.findById(folderId);
+    if(!isExistingFolder){
+        throw new ApiError(404, "Folder not found")
+    }
+    if(!name){
+        name="New Request"
+    }
+    const NewRequest=await Request.create(
+        {
+            name:name,
+            description:description,
+            collectionId:collectionId,
+            folderId:folderId
+        }
+    )
+    res.status(201).json(new ApiResponse(201,NewRequest, "Request added to folder successfully"))
+})
+
+export {addRequestInCollections,UpdateRequest,deleteRequest,getRequestById,getAllRequestsByCollectionId,AddNewrequestToFolder}
