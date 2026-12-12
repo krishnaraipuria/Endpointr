@@ -21,6 +21,7 @@ import requestRouter from "./routes/request.routes.js"
 import historyRouter from "./routes/history.routes.js"
 import collectionRouter from "./routes/collection.routes.js"
 import requestsRouter from "./routes/requests.routes.js"
+import cookieRouter from "./routes/cookie.routes.js"
 
 app.use("/api/v1/healthcheck", healthcheckRouter)
 app.use("/api/v1/users", userRouter)
@@ -28,6 +29,7 @@ app.use("/api/v1/request", requestRouter)
 app.use("/api/v1/history", historyRouter)
 app.use("/api/v1/collections", collectionRouter)
 app.use("/api/v1/requests", requestsRouter)
+app.use("/api/v1/cookies", cookieRouter)
 
 app.use(errorHandler);
 
