@@ -8,9 +8,9 @@ router.use(verifyJWT);
 
 router.route("/create").post(createEnviroment)
 router.route("/add-variable/:enviromentId").post(AddVariableInEnviroment)
-router.route("/update-variable/:enviromentId").patch(UpdateVariable)
-router.route("/show-sensitive-variable/:enviromentId").get(showSensitiveVariable)
-router.route("/delete-variable/:enviromentId").delete(deleteVariable)
+router.route("/update-variable/:enviromentId/:variableId").patch(UpdateVariable)
+router.route("/show-sensitive-variable/:enviromentId/:variableId").get(showSensitiveVariable)
+router.route("/delete-variable/:enviromentId/:variableId").delete(deleteVariable)
 router.route("/get-environment/:enviromentId").get(getEnviromentsById)
 router.route("/get-all").get(getAllEnviroments)
 

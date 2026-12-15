@@ -10,6 +10,7 @@ const response=(enviroment)=>{
     result.variables=result.variables.map(variable=>{
         if(variable.sensitive){
             return {
+                _id:variable._id,
                 key:variable.key,
                 value:"********",
                 enabled:variable.enabled,
@@ -18,6 +19,7 @@ const response=(enviroment)=>{
         }
         const decryptedValue=decryptionValue(variable.value);
         return {
+            _id:variable._id,
             key:variable.key,
             value:decryptedValue,
             enabled:variable.enabled,
@@ -82,8 +84,8 @@ const AddVariableInEnviroment=asyncHandler(async(req,res)=>{
 })
 
 const UpdateVariable=asyncHandler(async(req,res)=>{
-    const {enviromentId}=req.params;
-    const {key,updatedKey,value,enabled,sensitive}=req.body;
+    const {enviromentId,variableId}=req.params;
+    const {key,value,enabled,sensitive}=req.body;
     if(!enviromentId){
         throw new ApiError(400,"Environment ID is required");
     }
@@ -96,15 +98,16 @@ const UpdateVariable=asyncHandler(async(req,res)=>{
     if(!enviroment){
         throw new ApiError(404,"Environment not found");
     }
-    if(key===undefined || key.trim()===""){
-        throw new ApiError(400,"Key is required");
-    }
-    const existingVariable=enviroment.variables.find(variable=>variable.key===key);
+    const existingVariable=enviroment.variables.find(variable=>variable._id.toString()===variableId);
     if(!existingVariable){
         throw new ApiError(404,"variable not found");
     }
-    if(updatedKey!==undefined && updatedKey.trim()!==""){
-        existingVariable.key=updatedKey.trim();
+    if(key!==undefined && key.trim()!==""){
+        const duplicateVariable=enviroment.variables.find(variable=>variable.key===key && variable._id.toString()!==variableId);
+        if(duplicateVariable){
+            throw new ApiError(409,"Variable with the same key already exists");
+        }
+        existingVariable.key=key.trim();
     }
     if(value!==undefined){
         existingVariable.value=encryptionValue(value);
@@ -122,13 +125,12 @@ const UpdateVariable=asyncHandler(async(req,res)=>{
 })
 
 const showSensitiveVariable=asyncHandler(async(req,res)=>{
-    const {enviromentId}=req.params;
-    const {key}=req.body;
+    const {enviromentId,variableId}=req.params;
     if(!enviromentId){
         throw new ApiError(400,"Environment ID is required");
     }
-    if(!key || key.trim()===""){
-        throw new ApiError(400,"Key is required");
+    if(!variableId){
+        throw new ApiError(400,"Variable ID is required");
     }
     const enviroment=await Environment.findOne(
         {
@@ -139,22 +141,21 @@ const showSensitiveVariable=asyncHandler(async(req,res)=>{
     if(!enviroment){
         throw new ApiError(404,"Environment not found");
     }
-    const variable=enviroment.variables.find(variable=>variable.key===key);
+    const variable=enviroment.variables.find(variable=>variable._id.toString()===variableId);
     if(!variable){
         throw new ApiError(404,"Variable not found");
     }
     const decryptedValue=decryptionValue(variable.value);
-    return res.status(200).json(new ApiResponse(200,{key:variable.key,value:decryptedValue,enabled:variable.enabled,sensitive:variable.sensitive},"Sensitive variable fetched successfully"));
+    return res.status(200).json(new ApiResponse(200,{_id:variable._id,key:variable.key,value:decryptedValue,enabled:variable.enabled,sensitive:variable.sensitive},"Sensitive variable fetched successfully"));
 })
 
 const deleteVariable=asyncHandler(async(req,res)=>{
-    const {enviromentId}=req.params;
-    const {key}=req.body;
+    const {enviromentId,variableId}=req.params;
     if(!enviromentId){
         throw new ApiError(400,"Environment ID is required");
     }
-    if(!key || key.trim()===""){
-        throw new ApiError(400,"Key is required");
+    if(!variableId){
+        throw new ApiError(400,"Variable ID is required");
     }
     const enviroment=await Environment.findOne(
         {
@@ -165,7 +166,11 @@ const deleteVariable=asyncHandler(async(req,res)=>{
     if(!enviroment){
         throw new ApiError(404,"Environment not found");
     }
-    const variableIndex=enviroment.variables.findIndex(variable=>variable.key===key);
+    const variable=enviroment.variables.find(variable=>variable._id.toString()===variableId);
+    if(!variable){
+        throw new ApiError(404,"Variable not found");
+    }
+    const variableIndex=enviroment.variables.findIndex(variable=>variable._id.toString()===variableId);
     if(variableIndex===-1){
         throw new ApiError(404,"Variable not found");
     }
