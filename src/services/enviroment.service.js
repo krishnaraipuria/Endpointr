@@ -1,0 +1,1 @@
+//need resolve variable like replace {{key}}->value in requests while executing;

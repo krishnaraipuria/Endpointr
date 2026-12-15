@@ -2,7 +2,30 @@ import {ApiError} from "../utils/ApiError.js";
 import {asyncHandler} from "../utils/asyncHandler.js";
 import {ApiResponse} from "../utils/ApiResponse.js";
 
-import {Enviroment} from "../models/enviroment.models.js";
+import {Environment} from "../models/environment.models.js";
+import { encryptionOfCookie as encryptionValue,decryptionOfCookie as decryptionValue} from "../utils/cookie.js";
+
+const response=(enviroment)=>{
+    const result=enviroment.toObject();
+    result.variables=result.variables.map(variable=>{
+        if(variable.sensitive){
+            return {
+                key:variable.key,
+                value:"********",
+                enabled:variable.enabled,
+                sensitive:variable.sensitive
+            }
+        }
+        const decryptedValue=decryptionValue(variable.value);
+        return {
+            key:variable.key,
+            value:decryptedValue,
+            enabled:variable.enabled,
+            sensitive:variable.sensitive
+        }
+    })
+    return result;
+}
 
 const createEnviroment=asyncHandler(async(req,res)=>{
     const {name}=req.body;
@@ -12,7 +35,7 @@ const createEnviroment=asyncHandler(async(req,res)=>{
     if(name.trim()===""){
         throw new ApiError(400,"Name cannot be empty");
     }
-    const enviroment=await Enviroment.create(
+    const enviroment=await Environment.create(
         {
             name:name,
             userId:req.user._id
@@ -21,25 +44,160 @@ const createEnviroment=asyncHandler(async(req,res)=>{
     return res.status(201).json(new ApiResponse(201,enviroment,"Environment created successfully"))
 })
 
-// we cant push apikeys or sensitive data in directly in db; changes required;
 const AddVariableInEnviroment=asyncHandler(async(req,res)=>{
     const {enviromentId}=req.params;
-    const {key,value}=req.body;
+    const {key,value,enabled=false,sensitive=true}=req.body;
+    if(key===undefined || key.trim()===""){
+        throw new ApiError(400,"Key is required");
+    }
+    if(value===undefined || value.trim()===""){
+        throw new ApiError(400,"Value is required");
+    }
     if(!enviromentId){
         throw new ApiError(400,"Enviroment ID is required");
     }
-    const enviroment=await Enviroment.findOne(
+    if(typeof enabled!=="boolean" || typeof sensitive!=="boolean"){
+        throw new ApiError(400,"Enabled and sensitive must be boolean values");
+    }
+    const enviroment=await Environment.findOne(
         {
             userId:req.user._id,
-            _id:enviromentId
+            _id:enviromentId,
         }
     )
     if(!enviroment){
         throw new ApiError(404,"Enviroment not found");
     }
-    enviroment.variables.push({key,value});
+    const existingVariable=enviroment.variables.find(variable=>variable.key===key);
+    if(existingVariable){
+        throw new ApiError(409,"Variable with the same key already exists");
+    }
+
+    const encryptedValue=encryptionValue(value);
+    enviroment.variables.push({key:key.trim(),value:encryptedValue,enabled,sensitive});
     await enviroment.save();
-    return res.status(200).json(new ApiResponse(200,enviroment,"Variable added successfully"));
+
+    const result=response(enviroment);
+    return res.status(200).json(new ApiResponse(200,result,"Variable added successfully"));
 })
 
-export {createEnviroment, AddVariableInEnviroment}
+const UpdateVariable=asyncHandler(async(req,res)=>{
+    const {enviromentId}=req.params;
+    const {key,updatedKey,value,enabled,sensitive}=req.body;
+    if(!enviromentId){
+        throw new ApiError(400,"Environment ID is required");
+    }
+    const enviroment=await Environment.findOne(
+        {
+            userId:req.user._id,
+            _id:enviromentId,
+        }
+    )
+    if(!enviroment){
+        throw new ApiError(404,"Environment not found");
+    }
+    if(key===undefined || key.trim()===""){
+        throw new ApiError(400,"Key is required");
+    }
+    const existingVariable=enviroment.variables.find(variable=>variable.key===key);
+    if(!existingVariable){
+        throw new ApiError(404,"variable not found");
+    }
+    if(updatedKey!==undefined && updatedKey.trim()!==""){
+        existingVariable.key=updatedKey.trim();
+    }
+    if(value!==undefined){
+        existingVariable.value=encryptionValue(value);
+    }
+    if(enabled!==undefined && typeof enabled==="boolean"){
+        existingVariable.enabled=enabled;
+    }
+    if(sensitive!==undefined && typeof sensitive==="boolean"){
+        existingVariable.sensitive=sensitive;
+    }
+    await enviroment.save();
+
+    const result=response(enviroment);
+    return res.status(200).json(new ApiResponse(200,result,"Variable updated successfully"));
+})
+
+const showSensitiveVariable=asyncHandler(async(req,res)=>{
+    const {enviromentId}=req.params;
+    const {key}=req.body;
+    if(!enviromentId){
+        throw new ApiError(400,"Environment ID is required");
+    }
+    if(!key || key.trim()===""){
+        throw new ApiError(400,"Key is required");
+    }
+    const enviroment=await Environment.findOne(
+        {
+            userId:req.user._id,
+            _id:enviromentId,
+        }
+    )
+    if(!enviroment){
+        throw new ApiError(404,"Environment not found");
+    }
+    const variable=enviroment.variables.find(variable=>variable.key===key);
+    if(!variable){
+        throw new ApiError(404,"Variable not found");
+    }
+    const decryptedValue=decryptionValue(variable.value);
+    return res.status(200).json(new ApiResponse(200,{key:variable.key,value:decryptedValue,enabled:variable.enabled,sensitive:variable.sensitive},"Sensitive variable fetched successfully"));
+})
+
+const deleteVariable=asyncHandler(async(req,res)=>{
+    const {enviromentId}=req.params;
+    const {key}=req.body;
+    if(!enviromentId){
+        throw new ApiError(400,"Environment ID is required");
+    }
+    if(!key || key.trim()===""){
+        throw new ApiError(400,"Key is required");
+    }
+    const enviroment=await Environment.findOne(
+        {
+            userId:req.user._id,
+            _id:enviromentId,
+        }
+    )
+    if(!enviroment){
+        throw new ApiError(404,"Environment not found");
+    }
+    const variableIndex=enviroment.variables.findIndex(variable=>variable.key===key);
+    if(variableIndex===-1){
+        throw new ApiError(404,"Variable not found");
+    }
+    enviroment.variables.splice(variableIndex,1);
+    await enviroment.save();
+    const result=response(enviroment);
+    return res.status(200).json(new ApiResponse(200,result,"Variable deleted successfully"));
+})
+
+const getEnviromentsById=asyncHandler(async(req,res)=>{
+    const {enviromentId}=req.params;
+    if(!enviromentId){
+        throw new ApiError(400,"Environment ID is required");
+    }
+    const enviroment=await Environment.findOne(
+        {
+            userId:req.user._id,
+            _id:enviromentId,
+        }
+    )
+    if(!enviroment){
+        throw new ApiError(404,"Environment not found");
+    }
+    const result=response(enviroment);
+    return res.status(200).json(new ApiResponse(200,result,"Environment fetched successfully"));
+})
+
+const getAllEnviroments=asyncHandler(async(req,res)=>{
+    const enviroments=await Environment.find({userId:req.user._id}).sort({createdAt:-1});
+    const result=enviroments.map(enviroment=>response(enviroment));
+
+    return res.status(200).json(new ApiResponse(200,result,"All environments fetched successfully"));
+})
+
+export {createEnviroment, AddVariableInEnviroment, UpdateVariable, showSensitiveVariable, deleteVariable,getEnviromentsById,getAllEnviroments}
