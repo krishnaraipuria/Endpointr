@@ -205,4 +205,13 @@ const getAllEnviroments=asyncHandler(async(req,res)=>{
     return res.status(200).json(new ApiResponse(200,result,"All environments fetched successfully"));
 })
 
-export {createEnviroment, AddVariableInEnviroment, UpdateVariable, showSensitiveVariable, deleteVariable,getEnviromentsById,getAllEnviroments}
+const getEnviromentsBykey=asyncHandler(async(req,res)=>{
+    const {key}=req.params;
+    if(!key){
+        throw new ApiError(400,"Key is required");
+    }
+    const enviroments=await Environment.find({userId:req.user._id,"variables.key":key}).sort({createdAt:-1});
+    const result=enviroments.map(enviroment=>response(enviroment));
+    return res.status(200).json(new ApiResponse(200,result,"Environments fetched successfully"));
+})
+export {createEnviroment, AddVariableInEnviroment, UpdateVariable, showSensitiveVariable, deleteVariable,getEnviromentsById,getAllEnviroments,getEnviromentsBykey}

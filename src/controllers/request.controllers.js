@@ -3,6 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import {executeHttpRequest} from "../services/requestExecution.service.js"
 import {ApiResponse} from "../utils/ApiResponse.js";
 import {saveInHistory} from "../services/requestHistory.service.js";
+import {findAllKeyPlaceholders} from "../services/enviroment.service.js"
 
 const executeRequest=asyncHandler(async(req,res)=>{
     const {method,url,headers,body,params}=req.body;
@@ -13,11 +14,18 @@ const executeRequest=asyncHandler(async(req,res)=>{
         throw new ApiError(400,"Invalid method")
     }
     const normalizedMethod=method.toUpperCase();
+    if(typeof url !== "string"){
+        throw new ApiError(400,"Invalid url")
+    }
+    if(!url || url.trim()==="" || typeof url!=="string"){
+        throw new ApiError(400,"URL is required");
+    }
+    const newUrl=await findAllKeyPlaceholders({userId:req.user._id,url:url});
     
     const response=await executeHttpRequest({
         userId:req.user._id,
         method:normalizedMethod,
-        url,
+        url: newUrl,
         headers,
         body,
         params
@@ -29,7 +37,7 @@ const executeRequest=asyncHandler(async(req,res)=>{
     const history = await saveInHistory({
     userId: req.user._id,
     method: normalizedMethod,
-    url,
+    url: newUrl,
     sendData: {
         headers: headers || {},
         params: params || {},
@@ -45,6 +53,7 @@ const executeRequest=asyncHandler(async(req,res)=>{
     return res.status(200).json( new ApiResponse(200, {
             status: response.status,
             statusText: response.statusText,
+            url: newUrl,
             headers: response.headers,
             data: response.data,
             responseTime: response.responseTime

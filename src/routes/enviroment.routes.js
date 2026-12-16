@@ -1,5 +1,5 @@
 import {Router} from "express"
-import {createEnviroment, AddVariableInEnviroment, UpdateVariable, showSensitiveVariable, deleteVariable,getEnviromentsById,getAllEnviroments} from "../controllers/environment.controllers.js"
+import {createEnviroment, AddVariableInEnviroment, UpdateVariable, showSensitiveVariable, deleteVariable,getEnviromentsById,getAllEnviroments,getEnviromentsBykey} from "../controllers/environment.controllers.js"
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 
 const router = Router()
@@ -13,5 +13,5 @@ router.route("/show-sensitive-variable/:enviromentId/:variableId").get(showSensi
 router.route("/delete-variable/:enviromentId/:variableId").delete(deleteVariable)
 router.route("/get-environment/:enviromentId").get(getEnviromentsById)
 router.route("/get-all").get(getAllEnviroments)
-
+router.route("/get-by-key/:key").get(getEnviromentsBykey)
 export default router
