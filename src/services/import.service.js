@@ -1,0 +1,132 @@
+import {ApiError} from "../utils/ApiError.js";
+import {Collection} from "../models/collection.models.js";
+import {Folder} from "../models/folder.models.js";
+import {Request} from "../models/request.models.js";
+import {Environment} from "../models/environment.models.js";
+import { encryptionOfCookie as encryptionValue,decryptionOfCookie as decryptionValue} from "../utils/cookie.js";
+
+
+const buildFolderTree=async({items,collectionId,parentFolderId})=>{
+    for(const item of items){
+        if(item.item && Array.isArray(item.item)){
+            const folder=await Folder.create({
+                name:item.name,
+                description:item.description || "",
+                collectionId:collectionId,
+                parentFolderId:parentFolderId
+            });
+            await buildFolderTree({
+                items:item.item,
+                collectionId:collectionId,
+                parentFolderId:folder._id
+            });
+        }else{
+            if(!item.request){
+                throw new ApiError(400,"Invalid request format");
+            }
+            const headers=Object.fromEntries(
+                (item.request.header || [])
+                    .filter(header=>!header.disabled)
+                    .map(header=>[header.key,header.value])
+            );
+
+            const url=typeof item.request.url==="string"
+                ?item.request.url
+                :item.request.url?.raw || "";
+
+            const params=Object.fromEntries(
+                (item.request.url?.query || [])
+                    .filter(param=>!param.disabled)
+                    .map(param=>[param.key,param.value])
+            );
+            
+            let body=null; //convert raw json into object
+
+            if(item.request.body && !item.request.body.disabled){
+                if(item.request.body.mode!=="raw"){
+                    throw new ApiError(400,"Unsupported body format");
+                }
+
+                try{
+                    body=JSON.parse(item.request.body.raw);
+                }catch(error){
+                    throw new ApiError(400,"Invalid JSON body");
+                }
+            }
+
+            await Request.create({
+                name:item.name,
+                description:item.request.description || item.description || "", //fix
+                method:item.request.method || "GET",
+                url:url,
+                headers:headers, 
+                body:body, 
+                params:params, 
+                collectionId:collectionId,
+                folderId:parentFolderId
+            });
+        }
+    }
+    return;
+}
+
+const importVariables=async({variables,userId,name})=>{
+    const envVariables=variables.map(variable=>{
+        return {
+            key:variable.key,
+            value:encryptionValue(String(variable.value ?? "")),
+            enabled:variable.enabled ?? !variable.disabled,
+            sensitive:variable.sensitive ?? true
+        }
+    })
+    const environment=await Environment.create({
+        name:name,
+        variables:envVariables,
+        userId:userId
+    })
+    return environment;
+}
+// only accept postman format v2.1 for now;
+const importCollection=async({collectionsJSON,userId})=>{
+    if(!collectionsJSON || !collectionsJSON.info || !collectionsJSON.item){
+        throw new ApiError(400,"Invalid collection format");
+    }
+
+    if(!collectionsJSON.item || !Array.isArray(collectionsJSON.item)){
+        throw new ApiError(400,"Invalid collection format");
+    }
+    if(typeof collectionsJSON.info.name!=="string" ||
+        !collectionsJSON.info.name.trim()){
+        throw new ApiError(400,"Collection name is required");
+    }
+    if(collectionsJSON.info.schema!==
+        "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"){
+        throw new ApiError(400,"Unsupported collection format");
+    }
+
+    const collection=await Collection.create({
+        name:collectionsJSON.info.name,
+        description:collectionsJSON.info.description || "",
+        userId:userId
+    });
+
+    await buildFolderTree({
+        items:collectionsJSON.item,
+        collectionId:collection._id,
+        parentFolderId:null
+    });
+
+    if(collectionsJSON.variable &&
+        Array.isArray(collectionsJSON.variable) &&
+        collectionsJSON.variable.length>0){
+
+        await importVariables({
+            variables:collectionsJSON.variable,
+            userId:userId,
+            name:collectionsJSON.info.name || "Imported Environment"
+        });
+    }
+    return collection;
+}
+
+export {importCollection}

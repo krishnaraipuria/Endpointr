@@ -24,6 +24,7 @@ import requestsRouter from "./routes/requests.routes.js"
 import cookieRouter from "./routes/cookie.routes.js"
 import folderRouter from "./routes/folders.routes.js"
 import enviromentRouter from "./routes/enviroment.routes.js"
+import importExportRouter from "./routes/importExport.routes.js"
 
 app.use("/api/v1/healthcheck", healthcheckRouter)
 app.use("/api/v1/users", userRouter)
@@ -34,6 +35,7 @@ app.use("/api/v1/requests", requestsRouter)
 app.use("/api/v1/cookies", cookieRouter)
 app.use("/api/v1/folders", folderRouter)
 app.use("/api/v1/environments", enviromentRouter)
+app.use("/api/v1/import-export", importExportRouter)
 
 app.use(errorHandler);
 
