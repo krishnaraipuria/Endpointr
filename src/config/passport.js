@@ -2,6 +2,8 @@ import passport from 'passport';
 import { User } from "../models/user.models.js";
 import {Strategy as GoogleStrategy} from "passport-google-oauth20";
 import crypto from "crypto";
+
+// structured 
 passport.use(new GoogleStrategy({
     clientID:process.env.GOOGLE_CLIENT_ID,
     clientSecret:process.env.GOOGLE_CLIENT_SECRET,
