@@ -1,7 +1,7 @@
 import {ApiError} from "../utils/ApiError.js";
 import {Collection} from "../models/collection.models.js";
 import {Folder} from "../models/folder.models.js";
-import {Request} from "../models/request.models.js";
+import {Request} from "../models/requests.models.js";
 import {Environment} from "../models/environment.models.js";
 import {decryptionOfCookie as decryptionValue} from "../utils/cookie.js";
 

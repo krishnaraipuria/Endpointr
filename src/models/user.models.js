@@ -27,7 +27,17 @@ const userSchema = new Schema(
         },
         password:{
             type: String,
-            required:[true,'Password is required']
+            required:[
+                function(){
+                    return !this.googleId
+                },
+                "Password is required if not using Google authentication"
+            ],
+        },
+        googleId:{
+            type:String,
+            unique:true,
+            sparse:true
         },
         refreshToken:{
             type:String
@@ -36,11 +46,12 @@ const userSchema = new Schema(
 )
 
 userSchema.pre("save",async function(){
-    if(!this.isModified("password")) return;
+    if(!this.isModified("password") || !this.password) return;
     this.password= await bcrypt.hash(this.password,10)
 })
 
 userSchema.methods.isPasswordCorrect=async function(password){
+    if(!this.password) return false;
     return await bcrypt.compare(password,this.password)
 }
 userSchema.methods.generateAccessToken=async function(){

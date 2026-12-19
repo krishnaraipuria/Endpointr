@@ -125,7 +125,23 @@ const logoutUser= asyncHandler(async(req,res)=>{
     )
 })
 
+const oauthLogin=asyncHandler(async(req,res)=>{
+    const user=req.user; 
+    if(!user){
+        throw new ApiError(401,"OAuth authentication failed!!")
+    }
+    const {accesstoken,refreshtoken}=await generateAccessAndrefreshAccess(user._id)
+    user.refreshToken=refreshtoken
+    await user.save({validateBeforeSave:false});
 
+    const options={
+        httpOnly:true,
+        secure:true
+    }
+    return res.status(200).cookie("accesstoken",accesstoken,options)
+    .cookie("refreshtoken",refreshtoken,options)
+    .redirect(process.env.FRONTEND_URL+"/dashboard");
+})
 const refreshAccessToken=asyncHandler(async(req,res)=>{
     
     const incomingRefreshToken=req.cookies.refreshtoken || req.body.refreshtoken
@@ -166,4 +182,4 @@ const refreshAccessToken=asyncHandler(async(req,res)=>{
     }
 })
 
-export {registerUser,loginUser,logoutUser,refreshAccessToken}
+export {registerUser,loginUser,logoutUser,refreshAccessToken,oauthLogin}
