@@ -41,7 +41,7 @@ const cookieSchema=new Schema(
         sameSite:{
             type:String,
             default:null,
-            enum:["Strict","Lax","None",null]
+            enum:["Strict","Lax","None"]
         },
         hostOnly:{
             type:Boolean,
@@ -50,6 +50,6 @@ const cookieSchema=new Schema(
     },{timestamps:true}
 )
 
-cookieSchema.index({userID:1,domain:1,name:1,path:1},{unique:true});
+cookieSchema.index({userId:1,domain:1,name:1,path:1},{unique:true});
 
 export const Cookie=mongoose.model("Cookie",cookieSchema);

@@ -9,14 +9,14 @@ passport.use(new GoogleStrategy({
     clientSecret:process.env.GOOGLE_CLIENT_SECRET,
     callbackURL:process.env.GOOGLE_CALLBACK_URL,
     state:true
-  },async(accessToken, refreshToken, profile, cb)=>{
+  },async(accessToken, refreshToken, profile, done)=>{
     try{
         let user=await User.findOne({googleId:profile.id});
 
         if(user){
             return done(null,user);
         }
-        const email=profile.emails?[0]?.value?.toLowerCase():null;
+        const email=profile.emails?.[0]?.value?.toLowerCase();
         if(!email || !profile._json || !profile._json.email_verified){
             return done(null,false,{message:"Email not verified by Google. Please verify your email and try again."});
         }

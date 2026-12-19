@@ -49,7 +49,7 @@ const importCollections=asyncHandler(async(req,res)=>{
     if(!parsedData.info?.name || !Array.isArray(parsedData.item)){
         throw new ApiError(400,"Invalid Postman collection format");
     }
-    const importedCollections=await importCollectionService({collectionsJSON:parsedData,userId:req.user._id});
-    return res.status(200).json(new ApiResponse(200,importedCollections,"Collections imported successfully"));
+    const {collection,warnings}=await importCollectionService({collectionsJSON:parsedData,userId:req.user._id});
+    return res.status(200).json(new ApiResponse(200,{collection,warnings},warnings.length>0?"Collections imported with warnings":"Collections imported successfully"));
 })
 export {exportCollection, importCollections}

@@ -6,7 +6,7 @@ import {Environment} from "../models/environment.models.js";
 import { encryptionOfCookie as encryptionValue,decryptionOfCookie as decryptionValue} from "../utils/cookie.js";
 
 
-const buildFolderTree=async({items,collectionId,parentFolderId})=>{
+const buildFolderTree=async({items,collectionId,parentFolderId,warnings})=>{
     for(const item of items){
         if(item.item && Array.isArray(item.item)){
             const folder=await Folder.create({
@@ -18,7 +18,8 @@ const buildFolderTree=async({items,collectionId,parentFolderId})=>{
             await buildFolderTree({
                 items:item.item,
                 collectionId:collectionId,
-                parentFolderId:folder._id
+                parentFolderId:folder._id,
+                warnings
             });
         }else{
             if(!item.request){
@@ -43,14 +44,23 @@ const buildFolderTree=async({items,collectionId,parentFolderId})=>{
             let body=null; //convert raw json into object
 
             if(item.request.body && !item.request.body.disabled){
-                if(item.request.body.mode!=="raw"){
-                    throw new ApiError(400,"Unsupported body format");
-                }
+                if(item.request.body.mode==="raw"){ //fix
+                    const raw=item.request.body.raw;
 
-                try{
-                    body=JSON.parse(item.request.body.raw);
-                }catch(error){
-                    throw new ApiError(400,"Invalid JSON body");
+                    if(raw && raw.trim()!==""){
+                        try{
+                            body=JSON.parse(raw);
+                        }catch(error){
+                            throw new ApiError(400,`Invalid JSON body in ${item.name}`);
+                        }
+                    }
+                }
+                else{
+                    warnings.push({
+                        requestName:item.name,
+                        bodyMode:item.request.body.mode,
+                        message:"Unsupported body format. Request imported without body."
+                    });
                 }
             }
 
@@ -109,11 +119,12 @@ const importCollection=async({collectionsJSON,userId})=>{
         description:collectionsJSON.info.description || "",
         userId:userId
     });
-
+    const warnings=[];
     await buildFolderTree({
         items:collectionsJSON.item,
         collectionId:collection._id,
-        parentFolderId:null
+        parentFolderId:null,
+        warnings
     });
 
     if(collectionsJSON.variable &&
@@ -126,7 +137,7 @@ const importCollection=async({collectionsJSON,userId})=>{
             name:collectionsJSON.info.name || "Imported Environment"
         });
     }
-    return collection;
+    return {collection,warnings};
 }
 
 export {importCollection}

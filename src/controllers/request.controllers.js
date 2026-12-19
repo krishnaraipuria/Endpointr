@@ -28,7 +28,8 @@ const executeRequest=asyncHandler(async(req,res)=>{
         url: newUrl,
         headers,
         body,
-        params
+        params,
+        auth:req.body.auth
     })
     if(!response){
         throw new ApiError(500,"Failed to execute the request")

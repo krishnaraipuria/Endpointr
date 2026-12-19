@@ -41,6 +41,44 @@ const requestSchema=new Schema(
             type:Schema.Types.Mixed,
             default:{}
         },
+        auth:{
+            type:{
+                type:String,
+                enum:["none","bearer","basic","apikey"],
+                default:"none"
+            },
+            bearer:{
+                token:{
+                    type:String,
+                    default:""
+                }
+            },
+            basic:{
+                username:{
+                    type:String,
+                    default:""
+                },
+                password:{
+                    type:String,
+                    default:""
+                }
+            },
+            apikey:{
+                key:{
+                    type:String,
+                    default:""
+                },
+                value:{
+                    type:String,
+                    default:""
+                },
+                addTo:{
+                    type:String,
+                    enum:["header","query"],
+                    default:"header"
+                }
+            }
+        }
     },{timestamps:true}
 )
 export const Request=mongoose.model("Request",requestSchema);

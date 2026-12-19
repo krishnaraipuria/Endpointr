@@ -1,36 +1,71 @@
 import {ApiError} from "../utils/ApiError.js";
 import {extractCookiesFromHeader,saveCookies,getMatchingCookies,buildCookieHeader} from "./cookieManager.service.js";
-const validateUrl=(url)=>{
+import {applyAuthentication} from "./requestAuth.service.js";
+
+import dns from "node:dns/promises";
+import ipaddr from "ipaddr.js";
+
+const validateUrl=async(url)=>{
     let validatedUrl;
     try{
         validatedUrl=new URL(url);
     }catch(error){
-        throw new ApiError(400,"Invalid url")
+        throw new ApiError(400,"Invalid url");
+    }
+    if(!["http:","https:"].includes(validatedUrl.protocol)){
+        throw new ApiError(400,"Invalid url protocol, only http and https are allowed");
     }
 
-    //onlt http and https;
-    if(!["http:","https:"].includes(validatedUrl.protocol)){
-        throw new ApiError(400,"Invalid url protocol, only http and https are allowed")
+    if(validatedUrl.username || validatedUrl.password){
+        throw new ApiError(400,"Credentials in URL are not allowed");
     }
-    const hostname=validatedUrl.hostname.toLowerCase();
-    if(hostname==="localhost" || hostname==="127.0.0.1" || hostname==="[::1]" || hostname.endsWith(".localhost")){
-        throw new ApiError(400,"LocalhostURLs strictly not allowed for security reasons")
+    const hostname=validatedUrl.hostname.toLowerCase()
+        .replace(/^\[|\]$/g,"")
+        .replace(/\.$/,"");
+
+    if(hostname==="localhost" || hostname.endsWith(".localhost")){
+        throw new ApiError(400,"Localhost URLs strictly not allowed");
     }
+
+    let addresses;
+    try{
+        addresses=await dns.lookup(hostname,{all:true});
+    }catch(error){
+        throw new ApiError(400,"Unable to resolve hostname");
+    }
+
+    if(!addresses.length){
+        throw new ApiError(400,"No IP addresses found");
+    }
+
+    for(const {address} of addresses){
+        const ip=ipaddr.process(address);
+
+        if(ip.range()!=="unicast"){
+            throw new ApiError(400,"Private or restricted IP addresses are not allowed");
+        }
+    }
+
     return validatedUrl;
 }
 
 
 
-const executeHttpRequest=async({userId,method,url,headers={},body,params={}})=>{
+const executeHttpRequest=async({userId,method,url,headers={},body,params={},auth})=>{
     try{
-        const validateurl=validateUrl(url);
+        const validateurl=await validateUrl(url);
+        const {headers:authHeaders,params:authParams}=applyAuthentication({
+            auth,
+            headers:{...headers},
+            params:{...params}
+        });
 
-        Object.keys(params || {}).forEach((key)=>{
-            validateurl.searchParams.append(key,params[key])
+        Object.keys(authParams || {}).forEach((key)=>{ 
+            validateurl.searchParams.append(key,authParams[key]) 
         })
         const cookies=await getMatchingCookies(userId,validateurl.href);
         const cookieHeader=buildCookieHeader(cookies);
-        const requestHeaders= new Headers(headers);
+        const requestHeaders=new Headers(authHeaders);
 
         if(body!==null && body!==undefined && !requestHeaders.has("Content-Type")){
             requestHeaders.set("Content-Type","application/json")
