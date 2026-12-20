@@ -41,7 +41,7 @@ const cookieSchema=new Schema(
         sameSite:{
             type:String,
             default:null,
-            enum:["Strict","Lax","None"]
+            enum:["strict","lax","none"]
         },
         hostOnly:{
             type:Boolean,
