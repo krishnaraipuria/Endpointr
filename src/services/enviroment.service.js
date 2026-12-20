@@ -34,8 +34,9 @@ const findAllKeyPlaceholders=async({userId,url})=>{
     if(!userId){
         throw new ApiError(400,"User ID is required");
     }
-    if(!url || url.trim()==="" || typeof url!=="string"){
-        throw new ApiError(400,"URL is required");
+
+    if(typeof url!=="string"){
+        throw new ApiError(400,"Invalid placeholder input");
     }
     const placeholderRegex=/\{\{([^{}]+)\}\}/g;
     const placeholders=[];
@@ -46,13 +47,13 @@ const findAllKeyPlaceholders=async({userId,url})=>{
     if(placeholders.length===0){
         return url;
     }
-    const enabledVariables= await getEnabledVariables({userId:userId});
+    const enabledVariables=await getEnabledVariables({userId:userId});
     if(!enabledVariables){
         throw new ApiError(400,"No enabled variables found for the user");
     }
     const enabledPlaceholders=Object.create(null);
     placeholders.forEach(placeholder=>{
-        if(enabledVariables[placeholder]){
+        if(Object.hasOwn(enabledVariables,placeholder)){
             enabledPlaceholders[placeholder]=enabledVariables[placeholder];
         }
         else{
@@ -66,4 +67,50 @@ const findAllKeyPlaceholders=async({userId,url})=>{
     return resolveVariables;
 }
 
-export {findAllKeyPlaceholders}
+const resolveAuthPlaceholders=async({userId,auth})=>{
+    if(!auth || auth.type==="none"){
+        return {type:"none"};
+    }
+
+    const resolve=async(value)=>{
+        if(typeof value!=="string"){
+            throw new ApiError(400,"Invalid authentication credential");
+        }
+
+        return await findAllKeyPlaceholders({
+            userId:userId,
+            url:value
+        });
+    }
+
+    if(auth.type==="bearer"){
+        return {
+            type:"bearer",
+            bearer:{
+                token:await resolve(auth.bearer?.token)
+            }
+        };
+    }
+    else if(auth.type==="basic"){
+        return {
+            type:"basic",
+            basic:{
+                username:await resolve(auth.basic?.username),
+                password:await resolve(auth.basic?.password)
+            }
+        };
+    }
+    else if(auth.type==="apikey"){
+        return {
+            type:"apikey",
+            apikey:{
+                key:await resolve(auth.apikey?.key),
+                value:await resolve(auth.apikey?.value),
+                addTo:auth.apikey?.addTo
+            }
+        };
+    }
+
+    throw new ApiError(400,"Invalid authentication type");
+}
+export {findAllKeyPlaceholders,resolveAuthPlaceholders}

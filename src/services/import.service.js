@@ -3,10 +3,75 @@ import {Collection} from "../models/collection.models.js";
 import {Folder} from "../models/folder.models.js";
 import {Request} from "../models/requests.models.js";
 import {Environment} from "../models/environment.models.js";
-import { encryptionOfCookie as encryptionValue,decryptionOfCookie as decryptionValue} from "../utils/cookie.js";
+import {encryptionOfCookie as encryptionValue} from "../utils/cookie.js";
 
+const importAuth=(auth,requestName,warnings)=>{
+    if(!auth || auth.type==="noauth"){
+        return {type:"none"};
+    }
 
-const buildFolderTree=async({items,collectionId,parentFolderId,warnings})=>{
+    const getValue=(items,key)=>{
+        return String(
+            items?.find(item=>item.key===key)?.value ?? ""
+        );
+    }
+
+    if(auth.type==="bearer"){
+        return {
+            type:"bearer",
+            bearer:{
+                token:encryptionValue(getValue(auth.bearer,"token"))
+            }
+        };
+    }
+    else if(auth.type==="basic"){
+        return {
+            type:"basic",
+            basic:{
+                username:encryptionValue(getValue(auth.basic,"username")),
+                password:encryptionValue(getValue(auth.basic,"password"))
+            }
+        };
+    }
+    else if(auth.type==="apikey"){
+        const addTo=getValue(auth.apikey,"in") || "header";
+
+        if(!["header","query"].includes(addTo)){
+            warnings.push({
+                requestName:requestName,
+                authType:auth.type,
+                message:"Invalid API key placement. Authentication skipped."
+            });
+
+            return {type:"none"};
+        }
+
+        return {
+            type:"apikey",
+            apikey:{
+                key:getValue(auth.apikey,"key"),
+                value:encryptionValue(getValue(auth.apikey,"value")),
+                addTo:addTo
+            }
+        };
+    }
+
+    warnings.push({
+        requestName:requestName,
+        authType:auth.type,
+        message:"Unsupported authentication type. Request imported without authentication."
+    });
+
+    return {type:"none"};
+}
+
+const buildFolderTree=async({
+    items,
+    collectionId,
+    parentFolderId,
+    warnings,
+    inheritedAuth=null
+})=>{
     for(const item of items){
         if(item.item && Array.isArray(item.item)){
             const folder=await Folder.create({
@@ -19,7 +84,8 @@ const buildFolderTree=async({items,collectionId,parentFolderId,warnings})=>{
                 items:item.item,
                 collectionId:collectionId,
                 parentFolderId:folder._id,
-                warnings
+                warnings,
+                inheritedAuth:item.auth ?? inheritedAuth
             });
         }else{
             if(!item.request){
@@ -40,11 +106,10 @@ const buildFolderTree=async({items,collectionId,parentFolderId,warnings})=>{
                     .filter(param=>!param.disabled)
                     .map(param=>[param.key,param.value])
             );
-            
-            let body=null; //convert raw json into object
+            let body=null;
 
             if(item.request.body && !item.request.body.disabled){
-                if(item.request.body.mode==="raw"){ //fix
+                if(item.request.body.mode==="raw"){
                     const raw=item.request.body.raw;
 
                     if(raw && raw.trim()!==""){
@@ -63,15 +128,21 @@ const buildFolderTree=async({items,collectionId,parentFolderId,warnings})=>{
                     });
                 }
             }
+            const auth=importAuth(
+                item.request.auth ?? inheritedAuth,
+                item.name,
+                warnings
+            );
 
             await Request.create({
                 name:item.name,
-                description:item.request.description || item.description || "", //fix
+                description:item.request.description || item.description || "",
                 method:item.request.method || "GET",
                 url:url,
                 headers:headers, 
                 body:body, 
-                params:params, 
+                params:params,
+                auth:auth, 
                 collectionId:collectionId,
                 folderId:parentFolderId
             });
@@ -124,7 +195,8 @@ const importCollection=async({collectionsJSON,userId})=>{
         items:collectionsJSON.item,
         collectionId:collection._id,
         parentFolderId:null,
-        warnings
+        warnings,
+        inheritedAuth:collectionsJSON.auth ?? null
     });
 
     if(collectionsJSON.variable &&

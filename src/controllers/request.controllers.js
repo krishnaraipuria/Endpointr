@@ -5,61 +5,98 @@ import {ApiResponse} from "../utils/ApiResponse.js";
 import {saveInHistory} from "../services/requestHistory.service.js";
 import {findAllKeyPlaceholders} from "../services/enviroment.service.js"
 
+import {Request} from "../models/requests.models.js"; 
+import {Collection} from "../models/collection.models.js"; 
+import {decryptAuth,mergeAuth} from "../utils/requestAuth.js"; 
+
 const executeRequest=asyncHandler(async(req,res)=>{
-    const {method,url,headers,body,params}=req.body;
+    const {method,url,headers,body,params,requestId,useSavedAuth=false}=req.body;
+    let {auth}=req.body;
+
     if(!method || !url){
-        throw new ApiError(400,"Method and url are required")
+        throw new ApiError(400,"Method and url are required");
     }
-    if(!["GET","POST","PUT","PATCH","DELETE","OPTIONS","HEAD"].includes(method.toUpperCase())){
-        throw new ApiError(400,"Invalid method")
+
+    if(typeof method!=="string" ||
+        !["GET","POST","PUT","PATCH","DELETE","OPTIONS","HEAD"]
+        .includes(method.toUpperCase())){
+        throw new ApiError(400,"Invalid method");
     }
+
     const normalizedMethod=method.toUpperCase();
-    if(typeof url !== "string"){
-        throw new ApiError(400,"Invalid url")
+
+    if(typeof url!=="string" || url.trim()===""){
+        throw new ApiError(400,"Invalid URL");
     }
-    if(!url || url.trim()==="" || typeof url!=="string"){
-        throw new ApiError(400,"URL is required");
+    if(typeof useSavedAuth!=="boolean"){
+        throw new ApiError(400,"Invalid useSavedAuth value");
+    }
+
+    if(useSavedAuth){
+        if(!requestId){
+            throw new ApiError(400,"Request ID is required");
+        }
+
+        const request=await Request.findById(requestId);
+
+        if(!request){
+            throw new ApiError(404,"Request not found");
+        }
+
+        const collection=await Collection.findOne({
+            _id:request.collectionId,
+            userId:req.user._id
+        });
+
+        if(!collection){
+            throw new ApiError(404,"Request not found");
+        }
+
+        auth=auth!==undefined
+            ?mergeAuth(auth,request.auth)
+            :decryptAuth(request.auth);
     }
     const newUrl=await findAllKeyPlaceholders({userId:req.user._id,url:url});
-    
+
     const response=await executeHttpRequest({
         userId:req.user._id,
         method:normalizedMethod,
-        url: newUrl,
+        url:newUrl,
         headers,
         body,
         params,
-        auth:req.body.auth
-    })
-    if(!response){
-        throw new ApiError(500,"Failed to execute the request")
-    }
-    const data=response.data;
-    const history = await saveInHistory({
-    userId: req.user._id,
-    method: normalizedMethod,
-    url: newUrl,
-    sendData: {
-        headers: headers || {},
-        params: params || {},
-        body: body ?? null
-    },
-    responseData: response.data,
-    timeTaken: response.responseTime,
-    statusCode: response.status
+        auth:auth
     });
-    if(!history){
-        throw new ApiError(500,"Failed to save request history")
+
+    if(!response){
+        throw new ApiError(500,"Failed to execute the request");
     }
-    return res.status(200).json( new ApiResponse(200, {
-            status: response.status,
-            statusText: response.statusText,
-            url: newUrl,
-            headers: response.headers,
-            data: response.data,
-            responseTime: response.responseTime
-        }, "Request executed successfully")
-    );
+    const history=await saveInHistory({
+        userId:req.user._id,
+        method:normalizedMethod,
+        url:newUrl,
+        sendData:{
+            headers:headers || {},
+            params:params || {},
+            body:body ?? null
+        },
+        responseData:response.data,
+        timeTaken:response.responseTime,
+        statusCode:response.status
+    });
+
+    if(!history){
+        throw new ApiError(500,"Failed to save request history");
+    }
+
+    return res.status(200).json(new ApiResponse(200,{
+        status:response.status,
+        statusText:response.statusText,
+        url:newUrl,
+        headers:response.headers,
+        data:response.data,
+        responseTime:response.responseTime
+    },"Request executed successfully"));
 })
 
 export {executeRequest}

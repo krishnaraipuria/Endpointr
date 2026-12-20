@@ -131,9 +131,6 @@ const oauthLogin=asyncHandler(async(req,res)=>{
         throw new ApiError(401,"OAuth authentication failed!!")
     }
     const {accesstoken,refreshtoken}=await generateAccessAndrefreshAccess(user._id)
-    user.refreshToken=refreshtoken
-    await user.save({validateBeforeSave:false});
-
     const options={
         httpOnly:true,
         secure:true

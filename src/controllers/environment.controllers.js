@@ -109,7 +109,7 @@ const UpdateVariable=asyncHandler(async(req,res)=>{
         }
         existingVariable.key=key.trim();
     }
-    if(value!==undefined){
+    if(value!==undefined && value!=="********"){
         existingVariable.value=encryptionValue(value);
     }
     if(enabled!==undefined && typeof enabled==="boolean"){

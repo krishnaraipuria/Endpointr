@@ -4,7 +4,7 @@ import {ApiResponse} from "../utils/ApiResponse.js";
 import {Request} from "../models/requests.models.js"
 import {Folder} from "../models/folder.models.js";
 import {Collection} from "../models/collection.models.js";
-
+import {encryptAuth,decryptAuth,maskAuth,mergeAuth} from "../utils/requestAuth.js";
 
 const addRequestInCollections=asyncHandler(async(req,res)=>{
     const {collectionId}=req.params;
@@ -26,15 +26,38 @@ const addRequestInCollections=asyncHandler(async(req,res)=>{
 
 const UpdateRequest=asyncHandler(async(req,res)=>{
     const {requestId,collectionId}=req.params;
-    let{name,description,method,url,headers,body,params}=req.body;
+    let {name,description,method,url,headers,body,params,auth}=req.body;
+
     if(!collectionId){
-        throw new ApiError(400, "CollectionId is required")
+        throw new ApiError(400,"CollectionId is required")
     }
     if(!requestId){
-        throw new ApiError(400, "RequestId is required")
+        throw new ApiError(400,"RequestId is required")
     }
-    const request=await Request.findByIdAndUpdate(
-        requestId,
+
+    const collection=await Collection.findOne({ 
+        _id:collectionId,
+        userId:req.user._id
+    });
+
+    if(!collection){
+        throw new ApiError(404,"Collection not found");
+    }
+
+    const existingRequest=await Request.findOne({
+        _id:requestId,
+        collectionId:collectionId
+    });
+
+    if(!existingRequest){
+        throw new ApiError(404,"Request not found");
+    }
+
+    const request=await Request.findOneAndUpdate( 
+        {
+            _id:requestId,
+            collectionId:collectionId
+        },
         {
             name:name,
             description:description,
@@ -42,18 +65,41 @@ const UpdateRequest=asyncHandler(async(req,res)=>{
             method:method,
             headers:headers,
             body:body,
-            params:params
+            params:params,
+            ...(auth!==undefined && {
+                auth:encryptAuth(mergeAuth(auth,existingRequest.auth))
+            })
+        },
+        {
+            new:true,
+            runValidators:true
         }
     )
+
     if(!request){
-        throw new ApiError(404, "Request not found")
+        throw new ApiError(404,"Request not found")
     }
-    res.status(200).json(new ApiResponse(200,request, "Request updated successfully"))
+
+    const safeRequest={
+        ...request.toObject(),
+        auth:maskAuth(request.auth)
+    }
+
+    return res.status(200).json(
+        new ApiResponse(200,safeRequest,"Request updated successfully")
+    )
 })
 const deleteRequest=asyncHandler(async(req,res)=>{
     const {requestId,collectionId}=req.params;
     if(!collectionId){
         throw new ApiError(400, "CollectionId is required")
+    }
+    const collection=await Collection.findOne({
+        _id:collectionId,
+        userId:req.user._id
+    })
+    if(!collection){
+        throw new ApiError(404, "Collection not found")
     }
     if(!requestId){
         throw new ApiError(400, "RequestId is required")
@@ -70,6 +116,13 @@ const getRequestById=asyncHandler(async(req,res)=>{
     if(!collectionId){
         throw new ApiError(400, "CollectionId is required")
     }
+    const collection=await Collection.findOne({
+        _id:collectionId,
+        userId:req.user._id
+    })
+    if(!collection){
+        throw new ApiError(404, "Collection not found")
+    }
     if(!requestId){
         throw new ApiError(400, "RequestId is required")
     }
@@ -77,7 +130,11 @@ const getRequestById=asyncHandler(async(req,res)=>{
     if(!request){
         throw new ApiError(404, "Request not found")
     }
-    res.status(200).json(new ApiResponse(200,request, "Request fetched successfully"))
+    const safeRequest={
+        ...request.toObject(),
+        auth:maskAuth(request.auth)
+    }
+    return res.status(200).json(new ApiResponse(200,safeRequest, "Request fetched successfully"))
 })
 
 const getAllRequestsByCollectionId=asyncHandler(async(req,res)=>{
@@ -85,11 +142,24 @@ const getAllRequestsByCollectionId=asyncHandler(async(req,res)=>{
     if(!collectionId){
         throw new ApiError(400, "CollectionId is required")
     }
+    const collection=await Collection.findOne({
+        _id:collectionId,
+        userId:req.user._id
+    });
+    if(!collection){
+        throw new ApiError(404, "Collection not found")
+    }
     const requests=await Request.find({collectionId:collectionId});
     if(!requests){
         throw new ApiError(404, "Requests not found")
-    }
-    res.status(200).json(new ApiResponse(200,requests, "Requests fetched successfully"))
+    }    
+    const safeRequests=requests.map(request=>{
+        return {
+            ...request.toObject(),
+            auth:maskAuth(request.auth)
+       }
+    })
+    return res.status(200).json(new ApiResponse(200,safeRequests, "Requests fetched successfully"))
 })
 
 const AddNewrequestToFolder=asyncHandler(async(req,res)=>{
@@ -124,4 +194,69 @@ const AddNewrequestToFolder=asyncHandler(async(req,res)=>{
     res.status(201).json(new ApiResponse(201,NewRequest, "Request added to folder successfully"))
 })
 
-export {addRequestInCollections,UpdateRequest,deleteRequest,getRequestById,getAllRequestsByCollectionId,AddNewrequestToFolder}
+const revealRequestAuth=asyncHandler(async(req,res)=>{
+    const {requestId,collectionId}=req.params;
+    if(!collectionId || !requestId){
+        throw new ApiError(400,"CollectionId and RequestId are required");
+    }
+    const collection=await Collection.findOne({
+        _id:collectionId,
+        userId:req.user._id
+    })
+    if(!collection){
+        throw new ApiError(404,"Collection not found");
+    }
+
+    const request=await Request.findOne({
+        _id:requestId,
+        collectionId:collectionId
+    })
+
+    if(!request){
+        throw new ApiError(404,"Request not found");
+    }
+
+    const auth=decryptAuth(request.auth);
+
+    return res.status(200)
+        .set("Cache-Control","no-store")
+        .json(new ApiResponse(200,auth,"Authentication retrieved successfully"));
+})
+
+const showSensitiveAuth=asyncHandler(async(req,res)=>{
+    const {collectionId,requestId}=req.params;
+
+    if(!collectionId){
+        throw new ApiError(400,"Collection ID is required");
+    }
+    if(!requestId){
+        throw new ApiError(400,"Request ID is required");
+    }
+
+    const collection=await Collection.findOne({
+        _id:collectionId,
+        userId:req.user._id
+    });
+
+    if(!collection){
+        throw new ApiError(404,"Collection not found");
+    }
+
+    const request=await Request.findOne({
+        _id:requestId,
+        collectionId:collectionId
+    });
+
+    if(!request){
+        throw new ApiError(404,"Request not found");
+    }
+
+    const auth=decryptAuth(request.auth);
+
+    return res.status(200)
+        .set("Cache-Control","no-store")
+        .json(new ApiResponse(
+            200,auth,"Authentication fetched successfully"
+        ));
+})
+export {addRequestInCollections,UpdateRequest,deleteRequest,getRequestById,getAllRequestsByCollectionId,AddNewrequestToFolder,revealRequestAuth,showSensitiveAuth}
