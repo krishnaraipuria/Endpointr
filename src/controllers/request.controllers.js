@@ -11,6 +11,7 @@ import {decryptAuth,mergeAuth} from "../utils/requestAuth.js";
 
 const executeRequest=asyncHandler(async(req,res)=>{
     const {method,url,headers,body,params,requestId,useSavedAuth=false}=req.body;
+    const {enviromentId}=req.body;
     let {auth}=req.body;
 
     if(!method || !url){
@@ -56,7 +57,7 @@ const executeRequest=asyncHandler(async(req,res)=>{
             ?mergeAuth(auth,request.auth)
             :decryptAuth(request.auth);
     }
-    const newUrl=await findAllKeyPlaceholders({userId:req.user._id,url:url});
+    const newUrl=await findAllKeyPlaceholders({userId:req.user._id,url:url,environmentId:enviromentId});
 
     const response=await executeHttpRequest({
         userId:req.user._id,

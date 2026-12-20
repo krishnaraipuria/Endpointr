@@ -214,4 +214,21 @@ const getEnviromentsBykey=asyncHandler(async(req,res)=>{
     const result=enviroments.map(enviroment=>response(enviroment));
     return res.status(200).json(new ApiResponse(200,result,"Environments fetched successfully"));
 })
-export {createEnviroment, AddVariableInEnviroment, UpdateVariable, showSensitiveVariable, deleteVariable,getEnviromentsById,getAllEnviroments,getEnviromentsBykey}
+
+const deleteEnviroment=asyncHandler(async(req,res)=>{
+    const {enviromentId}=req.params;
+    if(!enviromentId){
+        throw new ApiError(400,"Environment ID is required");
+    }
+    const enviroment=await Environment.findOneAndDelete(
+        {
+            userId:req.user._id,
+            _id:enviromentId,
+        }
+    )
+    if(!enviroment){
+        throw new ApiError(404,"Environment not found");
+    }
+    return res.status(200).json(new ApiResponse(200,enviroment,"Environment deleted successfully"));
+})
+export {createEnviroment, AddVariableInEnviroment, UpdateVariable, showSensitiveVariable, deleteVariable,getEnviromentsById,getAllEnviroments,getEnviromentsBykey,deleteEnviroment}

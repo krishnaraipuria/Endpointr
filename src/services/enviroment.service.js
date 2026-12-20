@@ -14,23 +14,29 @@ const resolvePlaceholders=({userId, enabledPlaceholders, url})=>{
     })
 }
 
-const getEnabledVariables=async({userId})=>{
-    const enviroments=await Environment.find({userId:userId});
-    if(!enviroments || enviroments.length===0){
-        return null;
+const getEnabledVariables=async({userId,environmentId})=>{
+    if(!environmentId){
+        throw new ApiError(400,"No environment selected");
+    }
+
+    const environment=await Environment.findOne({
+        _id:environmentId,
+        userId:userId
+    });
+
+    if(!environment){
+        throw new ApiError(404,"Environment not found");
     }
     const enabledVariables=Object.create(null);
-    enviroments.forEach(enviroment=>{
-        enviroment.variables.forEach(variable=>{
-            if(variable.enabled){
-                const decryptedValue=decryptionValue(variable.value);
-                enabledVariables[variable.key]=decryptedValue;
-            }
-        })
-    })
+
+    environment.variables.forEach(variable=>{
+        if(variable.enabled){
+            enabledVariables[variable.key]=decryptionValue(variable.value);
+        }
+    });
     return enabledVariables;
 }
-const findAllKeyPlaceholders=async({userId,url})=>{
+const findAllKeyPlaceholders=async({userId,url,environmentId})=>{
     if(!userId){
         throw new ApiError(400,"User ID is required");
     }
@@ -47,7 +53,7 @@ const findAllKeyPlaceholders=async({userId,url})=>{
     if(placeholders.length===0){
         return url;
     }
-    const enabledVariables=await getEnabledVariables({userId:userId});
+    const enabledVariables=await getEnabledVariables({userId:userId,environmentId:environmentId});
     if(!enabledVariables){
         throw new ApiError(400,"No enabled variables found for the user");
     }
