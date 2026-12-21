@@ -1,18 +1,29 @@
 import { Icon } from '../common/Icon'
-import { FEATURES } from './landing.data'
+import { Card, Section, Stagger } from '../motion/Motion'
+import { PRIMARY_FEATURES, SUPPORTING_FEATURES } from './landing.data'
 
 export default function FeaturesSection() {
   return (
-    <section id="features" className="mx-auto grid max-w-6xl scroll-mt-16 gap-6 border-t border-line px-5 py-12 lg:grid-cols-[260px_1fr]">
-      <h2 className="text-2xl font-medium tracking-tight">What you can do today</h2>
-      <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-        {FEATURES.map(([icon, title, text]) => (
-          <div key={title}>
-            <dt className="flex items-center gap-2 text-sm font-medium"><Icon name={icon} className="h-4 w-4 text-muted" />{title}</dt>
-            <dd className="mt-1 pl-6 text-sm leading-relaxed text-muted">{text}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <Section id="features" title="A clearer way to work with APIs">
+      <div className="min-w-0">
+        <p className="mb-6 max-w-2xl text-sm leading-relaxed text-muted">
+          Spend less time rebuilding requests and more time understanding how your API behaves.
+        </p>
+        <p className="mb-4 text-[10px] font-medium uppercase tracking-[0.16em] text-muted">Core workflow</p>
+        <Stagger as="dl" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {PRIMARY_FEATURES.map(([icon, title, text]) => (
+            <Card key={title} icon={<Icon name={icon} className="h-4 w-4 text-accent" />} title={title} text={text} />
+          ))}
+        </Stagger>
+        <div className="mt-8 border-t border-line/70 pt-5">
+          <p className="mb-4 text-[10px] font-medium uppercase tracking-[0.16em] text-muted">Made for the details in between</p>
+          <Stagger as="dl" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {SUPPORTING_FEATURES.map(([icon, title, text]) => (
+              <Card key={title} icon={<Icon name={icon} className="h-4 w-4 text-muted" />} title={title} text={text} />
+            ))}
+          </Stagger>
+        </div>
+      </div>
+    </Section>
   )
 }

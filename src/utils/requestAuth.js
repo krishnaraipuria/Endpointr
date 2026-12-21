@@ -1,5 +1,6 @@
 import {encryptionOfCookie as encryptionValue,decryptionOfCookie as decryptionValue} from "./cookie.js";
 import {applyAuthentication} from "../services/requestAuth.service.js";
+import {ApiError} from "../utils/ApiError.js";
 
 const encryptAuth=(auth)=>{
     if(!auth || auth.type==="none"){

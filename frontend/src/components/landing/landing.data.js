@@ -1,16 +1,19 @@
 // Copy for the landing page. Edit text here, not in the components.
 
-// [icon, title, description]
-export const FEATURES = [
-  ['bolt', 'Request builder', 'GET, POST, PUT, PATCH, DELETE, OPTIONS and HEAD with headers, query params and JSON bodies.'],
-  ['lock', 'Authentication', 'Bearer token, Basic auth and API keys. Saved credentials are encrypted and masked until you reveal them.'],
-  ['collections', 'Collections & folders', 'Organise requests into collections and nested folders. Save, edit, duplicate, move.'],
-  ['history', 'Request history', 'Every execution is recorded with its response and exact time taken. Re-open any of them.'],
-  ['cookie', 'Cookie manager', 'Cookies are captured from responses, encrypted at rest and sent back with domain, path and expiry rules.'],
-  ['env', 'Environment variables', 'Pick an environment and use {{variables}} in URLs. Values are AES-256-GCM encrypted, with sensitive values masked.'],
-  ['clock', 'Response viewer', 'Status, headers, formatted body, size and a live response-time gauge for each call.'],
-  ['import', 'Import & export', 'Move collections in and out using Postman Collection v2.1 JSON.'],
-  ['user', 'Google sign-in', 'Create an account with email and password, or continue with Google (OAuth 2.0).'],
+// [icon, title, benefit-focused description]
+export const PRIMARY_FEATURES = [
+  ['bolt', 'Build, send & debug API requests', 'Configure headers, parameters, and bodies, then debug with formatted responses, status, and timing.'],
+  ['collections', 'Collections & reusable requests', 'Save reusable requests in nested folders, then import or export collections in Postman v2.1 format.'],
+  ['env', 'Switch environments without editing requests', 'Switch configured environments and reuse URL variables while sensitive values stay encrypted and masked.'],
+]
+
+export const SUPPORTING_FEATURES = [
+  ['lock', 'Authentication management', 'Configure Bearer tokens, Basic authentication, or API keys for your requests.'],
+  ['cookie', 'Automatic cookie management', 'Cookies from responses are captured and reused on later requests, so sessions keep moving.'],
+  ['history', 'Request history', 'Reopen previously executed requests with their responses and timing.'],
+  ['clock', 'Response inspector', 'Review formatted bodies, headers, status codes, response sizes, and execution times together.'],
+  ['import', 'Import & export', 'Move collections with Postman Collection v2.1 JSON.'],
+  ['lock', 'Secure credential storage', 'Sensitive credentials and environment values are encrypted and masked until revealed.'],
 ]
 
 export const UPCOMING = [

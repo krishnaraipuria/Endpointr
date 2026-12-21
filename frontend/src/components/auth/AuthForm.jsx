@@ -1,5 +1,6 @@
 // The classic login / signup card. mode = "login" | "signup".
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Button } from '../common/Button'
 import { Icon } from '../common/Icon'
@@ -7,6 +8,7 @@ import { inputCls } from '../common/inputStyles'
 import { Logo } from '../common/Logo'
 import { ROUTES } from '../../constants/app.constants'
 import { useAuth } from '../../hooks/useAuth'
+import { Background, Item, Stagger } from '../motion/Motion'
 import GoogleButton from './GoogleButton'
 
 const Field = ({ label, children }) => (
@@ -40,9 +42,13 @@ export default function AuthForm({ mode }) {
   }
 
   return (
-    <div className="grid min-h-full place-items-center bg-bg px-4 py-10">
-      <div className="w-full max-w-sm">
+    <div className="isolate grid min-h-full place-items-center bg-bg px-4 py-10">
+      <Background />
+      <Stagger key={mode} inView={false} className="w-full max-w-sm">
+        <Item>
         <Link to={ROUTES.home} className="mb-7 flex justify-center"><Logo size={38} className="text-xl" /></Link>
+        </Item>
+        <Item>
         <div className="rounded-xl border border-line bg-panel p-5 ">
           <h1 className="text-xl font-semibold">{isLogin ? 'Sign in' : 'Create account'}</h1>
           <p className="mt-1 text-sm text-muted">{isLogin ? 'Open your collections and history' : 'Free and open source'}</p>
@@ -63,20 +69,23 @@ export default function AuthForm({ mode }) {
               <input required type="password" minLength={isLogin ? 1 : 6} value={form.password} onChange={set('password')} className={inputCls} autoComplete={isLogin ? 'current-password' : 'new-password'} />
             </Field>
             {error && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+              <motion.div role="alert" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
                 <Icon name="x" className="mt-0.5 w-4 h-4 shrink-0" />{error}
-              </div>
+              </motion.div>
             )}
-            <Button variant="primary" type="submit" loading={busy} className="w-full !py-2">{isLogin ? 'Sign in' : 'Create account'}</Button>
+            <Button variant="primary" type="submit" loading={busy} className="btn-fx w-full !py-2">{isLogin ? 'Sign in' : 'Create account'}</Button>
           </form>
         </div>
+        </Item>
+        <Item>
         <p className="mt-5 text-center text-sm text-muted">
           {isLogin
             ? <>New to Endpointr? <Link to={ROUTES.signup} className="text-ink underline underline-offset-4">Create an account</Link></>
             : <>Already have an account? <Link to={ROUTES.login} className="text-ink underline underline-offset-4">Sign in</Link></>}
         </p>
         <p className="mt-6 text-center text-xs text-muted">Free, open source and MIT licensed.</p>
-      </div>
+        </Item>
+      </Stagger>
     </div>
   )
 }

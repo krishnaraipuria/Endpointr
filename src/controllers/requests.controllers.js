@@ -104,7 +104,10 @@ const deleteRequest=asyncHandler(async(req,res)=>{
     if(!requestId){
         throw new ApiError(400, "RequestId is required")
     }
-    const request=await Request.findByIdAndDelete(requestId);
+    const request=await Request.findByIdAndDelete({
+        _id:requestId,
+        collectionId:collectionId
+    });
     if(!request){
         throw new ApiError(404, "Request not found")
     }
@@ -126,7 +129,10 @@ const getRequestById=asyncHandler(async(req,res)=>{
     if(!requestId){
         throw new ApiError(400, "RequestId is required")
     }
-    const request=await Request.findById(requestId);
+    const request=await Request.findById({
+        _id:requestId,
+        collectionId:collectionId
+    });
     if(!request){
         throw new ApiError(404, "Request not found")
     }
@@ -171,12 +177,18 @@ const AddNewrequestToFolder=asyncHandler(async(req,res)=>{
     if(!folderId){
         throw new ApiError(400, "FolderId is required")
     }
-    const isExistingCollection=await Collection.findById(collectionId);
+    const isExistingCollection=await Collection.findOne({
+        _id:collectionId,
+        userId:req.user._id
+    });
     if(!isExistingCollection){
         throw new ApiError(404, "Collection not found")
     }
 
-    const isExistingFolder=await Folder.findById(folderId);
+    const isExistingFolder=await Folder.findOne({
+        _id:folderId,
+        collectionId:collectionId
+    });
     if(!isExistingFolder){
         throw new ApiError(404, "Folder not found")
     }

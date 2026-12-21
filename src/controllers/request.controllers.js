@@ -3,7 +3,11 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import {executeHttpRequest} from "../services/requestExecution.service.js"
 import {ApiResponse} from "../utils/ApiResponse.js";
 import {saveInHistory} from "../services/requestHistory.service.js";
-import {findAllKeyPlaceholders} from "../services/enviroment.service.js"
+import {
+    findAllKeyPlaceholders,
+    resolveAuthPlaceholders,
+    resolveRequestPlaceholders
+} from "../services/enviroment.service.js"
 
 import {Request} from "../models/requests.models.js"; 
 import {Collection} from "../models/collection.models.js"; 
@@ -58,15 +62,35 @@ const executeRequest=asyncHandler(async(req,res)=>{
             :decryptAuth(request.auth);
     }
     const newUrl=await findAllKeyPlaceholders({userId:req.user._id,url:url,environmentId:enviromentId});
+    const resolvedHeaders=await resolveRequestPlaceholders({
+        userId:req.user._id,
+        environmentId:enviromentId,
+        value:headers
+    });
+    const resolvedBody=await resolveRequestPlaceholders({
+        userId:req.user._id,
+        environmentId:enviromentId,
+        value:body
+    });
+    const resolvedParams=await resolveRequestPlaceholders({
+        userId:req.user._id,
+        environmentId:enviromentId,
+        value:params
+    });
+    const resolvedAuth=await resolveAuthPlaceholders({
+        userId:req.user._id,
+        environmentId:enviromentId,
+        auth:auth
+    });
 
     const response=await executeHttpRequest({
         userId:req.user._id,
         method:normalizedMethod,
         url:newUrl,
-        headers,
-        body,
-        params,
-        auth:auth
+        headers:resolvedHeaders,
+        body:resolvedBody,
+        params:resolvedParams,
+        auth:resolvedAuth
     });
 
     if(!response){
@@ -77,9 +101,9 @@ const executeRequest=asyncHandler(async(req,res)=>{
         method:normalizedMethod,
         url:newUrl,
         sendData:{
-            headers:headers || {},
-            params:params || {},
-            body:body ?? null
+            headers:resolvedHeaders || {},
+            params:resolvedParams || {},
+            body:resolvedBody ?? null
         },
         responseData:response.data,
         timeTaken:response.responseTime,

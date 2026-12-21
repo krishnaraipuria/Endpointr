@@ -73,7 +73,30 @@ const findAllKeyPlaceholders=async({userId,url,environmentId})=>{
     return resolveVariables;
 }
 
-const resolveAuthPlaceholders=async({userId,auth})=>{
+const resolveRequestPlaceholders=async({userId,environmentId,value})=>{
+    if(typeof value==="string"){
+        return findAllKeyPlaceholders({userId,url:value,environmentId});
+    }
+    if(Array.isArray(value)){
+        return Promise.all(value.map(item=>resolveRequestPlaceholders({
+            userId,
+            environmentId,
+            value:item
+        })));
+    }
+    if(value && typeof value==="object"){
+        const resolvedEntries=await Promise.all(
+            Object.entries(value).map(async([key,nestedValue])=>[
+                key,
+                await resolveRequestPlaceholders({userId,environmentId,value:nestedValue})
+            ])
+        );
+        return Object.fromEntries(resolvedEntries);
+    }
+    return value;
+}
+
+const resolveAuthPlaceholders=async({userId,environmentId,auth})=>{
     if(!auth || auth.type==="none"){
         return {type:"none"};
     }
@@ -85,7 +108,8 @@ const resolveAuthPlaceholders=async({userId,auth})=>{
 
         return await findAllKeyPlaceholders({
             userId:userId,
-            url:value
+            url:value,
+            environmentId:environmentId
         });
     }
 
@@ -119,4 +143,4 @@ const resolveAuthPlaceholders=async({userId,auth})=>{
 
     throw new ApiError(400,"Invalid authentication type");
 }
-export {findAllKeyPlaceholders,resolveAuthPlaceholders}
+export {findAllKeyPlaceholders,resolveAuthPlaceholders,resolveRequestPlaceholders}

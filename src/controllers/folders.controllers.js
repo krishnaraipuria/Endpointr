@@ -13,12 +13,18 @@ const createFolder=asyncHandler(async(req,res)=>{
     if(!collectionId){
         throw new ApiError(400,"Collection ID is required");
     }
-    const collection=await Collection.findById(collectionId);
+    const collection=await Collection.findOne({
+        _id:collectionId,
+        userId:req.user._id
+    });
     if(!collection){
         throw new ApiError(404,"Collection not found");
     }
     if(parentFolderId){
-        const parentFolder=await Folder.findById(parentFolderId);
+        const parentFolder=await Folder.findOne({
+            _id:parentFolderId,
+            collectionId:collectionId
+        });
         if(!parentFolder){
             throw new ApiError(404,"Parent folder not found");
         }
@@ -46,7 +52,10 @@ const getFoldersByCollection=asyncHandler(async(req,res)=>{
     if(!collectionId){
         throw new ApiError(400,"Collection ID is required");
     }
-    const collection=await Collection.findById(collectionId);
+    const collection=await Collection.findOne({
+        _id:collectionId,
+        userId:req.user._id
+    });
     if(!collection){
         throw new ApiError(404,"Collection not found");
     }
@@ -206,7 +215,8 @@ const duplicateRequest=asyncHandler(async(req,res)=>{
             body:request.body,
             params:request.params,
             collectionId:request.collectionId,
-            folderId:request.folderId
+            folderId:request.folderId,
+            auth:request.auth
         }
     )
     return res.status(201).json(
@@ -251,7 +261,8 @@ const executeSavedRequest=asyncHandler(async(req,res)=>{
             url:request.url,
             headers:request.headers,
             body:request.body,
-            params:request.params
+            params:request.params,
+            auth:request.auth
         }
     );
     return res.status(200).json(
