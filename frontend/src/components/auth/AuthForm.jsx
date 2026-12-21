@@ -1,7 +1,7 @@
 // The classic login / signup card. mode = "login" | "signup".
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../common/Button'
 import { Icon } from '../common/Icon'
 import { inputCls } from '../common/inputStyles'
@@ -19,12 +19,14 @@ export default function AuthForm({ mode }) {
   const isLogin = mode === 'login'
   const { user, login, signup } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const returnTo = location.state?.from || ROUTES.dashboard
   const [form, setForm] = useState({ fullname: '', username: '', email: '', identifier: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
-  if (user) return <Navigate to={ROUTES.dashboard} replace />
+  if (user) return <Navigate to={returnTo} replace />
 
   const submit = async (e) => {
     e.preventDefault()
@@ -33,7 +35,7 @@ export default function AuthForm({ mode }) {
     try {
       if (isLogin) await login({ identifier: form.identifier, password: form.password })
       else await signup({ fullname: form.fullname, username: form.username, email: form.email, password: form.password })
-      navigate(ROUTES.dashboard, { replace: true })
+      navigate(returnTo, { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {
