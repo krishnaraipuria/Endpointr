@@ -40,12 +40,12 @@ export default function AuthForm({ mode }) {
   }
 
   return (
-    <div className="hero-glow grid min-h-full place-items-center bg-bg px-4 py-10">
+    <div className="grid min-h-full place-items-center bg-bg px-4 py-10">
       <div className="w-full max-w-sm">
         <Link to={ROUTES.home} className="mb-7 flex justify-center"><Logo size={38} className="text-xl" /></Link>
-        <div className="rounded-2xl border border-line bg-panel p-7 shadow-2xl shadow-black/40">
-          <h1 className="text-xl font-semibold">{isLogin ? 'Welcome back' : 'Create your account'}</h1>
-          <p className="mt-1 text-sm text-muted">{isLogin ? 'Sign in to continue to Endpointr.' : 'Free and open source. No credit card.'}</p>
+        <div className="rounded-xl border border-line bg-panel p-5 ">
+          <h1 className="text-xl font-semibold">{isLogin ? 'Sign in' : 'Create account'}</h1>
+          <p className="mt-1 text-sm text-muted">{isLogin ? 'Open your collections and history' : 'Free and open source'}</p>
 
           <GoogleButton />
           <div className="my-5 flex items-center gap-3 text-xs text-muted"><i className="h-px flex-1 bg-line" /> or <i className="h-px flex-1 bg-line" /></div>
@@ -67,15 +67,15 @@ export default function AuthForm({ mode }) {
                 <Icon name="x" className="mt-0.5 w-4 h-4 shrink-0" />{error}
               </div>
             )}
-            <Button variant="primary" type="submit" loading={busy} className="w-full !py-2.5">{isLogin ? 'Sign in' : 'Create account'}</Button>
+            <Button variant="primary" type="submit" loading={busy} className="w-full !py-2">{isLogin ? 'Sign in' : 'Create account'}</Button>
           </form>
         </div>
         <p className="mt-5 text-center text-sm text-muted">
           {isLogin
-            ? <>New to Endpointr? <Link to={ROUTES.signup} className="text-brand2 hover:underline">Create an account</Link></>
-            : <>Already have an account? <Link to={ROUTES.login} className="text-brand2 hover:underline">Sign in</Link></>}
+            ? <>New to Endpointr? <Link to={ROUTES.signup} className="text-ink underline underline-offset-4">Create an account</Link></>
+            : <>Already have an account? <Link to={ROUTES.login} className="text-ink underline underline-offset-4">Sign in</Link></>}
         </p>
-        <p className="mt-6 text-center text-xs text-muted/70">Free, open source and MIT licensed.</p>
+        <p className="mt-6 text-center text-xs text-muted">Free, open source and MIT licensed.</p>
       </div>
     </div>
   )

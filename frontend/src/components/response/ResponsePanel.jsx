@@ -6,7 +6,7 @@ import { escapeHtml, highlightJson, responseToText, sizeOf } from '../../service
 import { formatBytes } from '../../utils/format.utils'
 import { statusColor } from '../../utils/http.utils'
 import ResponseError from './ResponseError'
-import ResponseRing from './ResponseRing'
+import LatencyRuler from './LatencyRuler'
 
 export default function ResponsePanel({ tab }) {
   const toast = useToast()
@@ -26,7 +26,7 @@ export default function ResponsePanel({ tab }) {
       <div className="flex items-center gap-1 border-b border-line px-4">
         {[['body', 'Body'], ['headers', `Headers${response ? ` (${headers.length})` : ''}`]].map(([key, label]) => (
           <button key={key} onClick={() => setView(key)}
-            className={`-mb-px border-b-2 px-3 py-2.5 text-sm ${view === key ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'}`}>{label}</button>
+            className={`-mb-px border-b-2 px-3 py-1.5 text-[13px] ${view === key ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'}`}>{label}</button>
         ))}
         {response && view === 'body' && (
           <div className="ml-3 flex rounded-lg bg-bg p-0.5 text-xs">
@@ -44,13 +44,15 @@ export default function ResponsePanel({ tab }) {
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[1fr_auto]">
-        <div className="min-h-0 overflow-auto">
-          {loading && <div className="grid h-full place-items-center text-sm text-muted"><span className="pulse-soft">Sending request…</span></div>}
+      <div className="border-b border-line px-4 py-1.5"><LatencyRuler ms={response?.responseTime} pending={loading} /></div>
+
+      <div className="min-h-0 flex-1">
+        <div className="h-full overflow-auto">
+          {loading && <div className="grid h-full place-items-center text-sm text-muted"><span>Sending request…</span></div>}
           {!loading && error && <ResponseError message={error} />}
           {!loading && !error && !response && (
             <div className="grid h-full place-items-center px-6 text-center text-sm text-muted">
-              <div><Icon name="send" className="mx-auto mb-3 h-8 w-8 opacity-40" />Click <b className="text-ink">Send</b> to get a response</div>
+              <div>Press <b className="font-medium text-ink">Send</b> to get a response</div>
             </div>
           )}
           {!loading && response && view === 'body' && (
@@ -70,20 +72,6 @@ export default function ResponsePanel({ tab }) {
             </table>
           )}
         </div>
-
-        {/* response-time circle (right side) */}
-        <aside className="hidden w-52 flex-col items-center justify-center gap-4 border-l border-line bg-bg/40 p-4 sm:flex">
-          <ResponseRing ms={response?.responseTime} pending={loading} />
-          <div className="text-center">
-            <div className="text-[11px] uppercase tracking-widest text-muted">Response time</div>
-            {response && !loading && (
-              <div className="mt-2 space-y-0.5 text-xs text-muted">
-                <div className={`font-semibold ${statusColor(response.status)}`}>{response.status} {response.statusText}</div>
-                <div>{formatBytes(size)}</div>
-              </div>
-            )}
-          </div>
-        </aside>
       </div>
     </div>
   )

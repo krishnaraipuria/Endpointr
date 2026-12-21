@@ -20,11 +20,11 @@ export default function FolderNode({ folder, structure, depth, collectionId, tre
 
   return (
     <div>
-      <div onClick={() => tree.toggle(folder._id)} style={{ paddingLeft: 10 + depth * 14 }} className="group flex cursor-pointer items-center gap-1.5 py-1.5 pr-1 text-sm hover:bg-white/5">
+      <div onClick={() => tree.toggle(folder._id)} style={{ paddingLeft: 10 + depth * 14 }} className="group flex cursor-pointer items-center gap-1.5 py-1 pr-1 text-sm hover:bg-white/5">
         <Icon name="chevron" className={`w-3 h-3 shrink-0 text-muted transition ${isOpen ? 'rotate-90' : ''}`} />
         <Icon name="folder" className="w-3.5 h-3.5 shrink-0 text-muted" />
         <span className="min-w-0 flex-1 truncate">{folder.name}</span>
-        <span className="opacity-0 group-hover:opacity-100">
+        <span className="opacity-0 focus-within:opacity-100 group-hover:opacity-100">
           <Menu items={[
             { label: 'Add request', icon: 'plus', onClick: () => tree.newRequest(collectionId, folder._id) },
             { label: 'Add subfolder', icon: 'folder', onClick: () => tree.newFolder(collectionId, folder._id) },

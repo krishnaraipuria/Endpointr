@@ -24,11 +24,11 @@ export default function CollectionNode({ collection, structure, tree }) {
 
   return (
     <div>
-      <div onClick={toggle} className="group flex cursor-pointer items-center gap-1.5 px-2.5 py-1.5 text-sm font-medium hover:bg-white/5">
+      <div onClick={toggle} className="group flex cursor-pointer items-center gap-1.5 px-2.5 py-1 text-sm font-medium hover:bg-white/5">
         <Icon name="chevron" className={`w-3 h-3 shrink-0 text-muted transition ${isOpen ? 'rotate-90' : ''}`} />
-        <Icon name="collections" className="w-3.5 h-3.5 shrink-0 text-brand2" />
+        <Icon name="collections" className="w-3.5 h-3.5 shrink-0 text-ink" />
         <span className="min-w-0 flex-1 truncate">{collection.name}</span>
-        <span className="opacity-0 group-hover:opacity-100">
+        <span className="opacity-0 focus-within:opacity-100 group-hover:opacity-100">
           <Menu items={[
             { label: 'Add request', icon: 'plus', onClick: () => tree.newRequest(collection._id) },
             { label: 'Add folder', icon: 'folder', onClick: () => tree.newFolder(collection._id) },

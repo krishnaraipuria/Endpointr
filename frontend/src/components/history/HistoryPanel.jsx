@@ -40,16 +40,16 @@ export default function HistoryPanel({ refreshKey, onOpen }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between px-3 py-3">
-        <span className="text-xs font-medium uppercase tracking-wider text-muted">Request history</span>
+        <span className="text-[13px] font-medium">Request history</span>
         {items.length > 0 && <button onClick={() => setConfirmClear(true)} className="text-xs text-muted hover:text-red-400">Clear all</button>}
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto pb-4">
         {!loading && items.length === 0 && <EmptyState>Requests you send will show up here.</EmptyState>}
         {items.map((h) => (
-          <div key={h._id} onClick={() => onOpen(h)} className="group cursor-pointer border-b border-line/40 px-3 py-2.5 hover:bg-white/5">
+          <div key={h._id} onClick={() => onOpen(h)} className="group cursor-pointer border-b border-line/40 px-3 py-1.5 hover:bg-white/5">
             <div className="flex items-center gap-2 text-sm">
-              <span className={`w-9 shrink-0 text-[10px] font-bold ${methodColor(h.method)}`}>{methodShort(h.method)}</span>
+              <span className={`w-9 shrink-0 text-[10px] font-mono font-semibold ${methodColor(h.method)}`}>{methodShort(h.method)}</span>
               <span className="min-w-0 flex-1 truncate font-mono text-[12px]">{h.url}</span>
               <button onClick={(e) => removeOne(e, h._id)} className="opacity-0 text-muted hover:text-red-400 group-hover:opacity-100"><Icon name="trash" className="w-3.5 h-3.5" /></button>
             </div>

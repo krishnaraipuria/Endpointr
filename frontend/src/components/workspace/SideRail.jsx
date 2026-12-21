@@ -12,18 +12,18 @@ const COMING_SOON = [['Workspaces', 'workspace'], ['API Docs', 'docs'], ['Tests'
 
 export default function SideRail({ section, onChange }) {
   return (
-    <nav className="flex w-20 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-3">
+    <nav className="flex w-[76px] shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-3">
       {SECTIONS.map(([id, label, icon]) => (
         <button key={id} onClick={() => onChange(id)}
-          className={`flex w-[72px] flex-col items-center gap-1 rounded-lg py-2 text-[10px] transition ${section === id ? 'bg-panel2 text-ink shadow-[inset_2px_0_0_var(--color-accent)]' : 'text-muted hover:bg-panel2/60 hover:text-ink'}`}>
+          className={`flex w-[68px] flex-col items-center gap-1 rounded-lg py-1.5 text-[10px] transition-colors ${section === id ? 'bg-panel2 text-ink shadow-[inset_2px_0_0_var(--color-accent)]' : 'text-muted hover:bg-panel2/60 hover:text-ink'}`}>
           <Icon name={icon} className="w-5 h-5" />{label}
         </button>
       ))}
       <div className="my-2 h-px w-8 bg-line" />
       {COMING_SOON.map(([label, icon]) => (
-        <div key={label} title={`${label} — coming soon`} className="relative flex w-[72px] cursor-not-allowed flex-col items-center gap-1 rounded-lg py-2 text-[10px] text-muted/50">
+        <div key={label} title={`${label} — coming soon`} className="flex w-[68px] cursor-not-allowed flex-col items-center gap-1 rounded-lg py-1.5 text-[10px] text-muted/60">
           <Icon name={icon} className="w-5 h-5" />{label}
-          <span className="absolute -right-0.5 top-0.5 rounded bg-accent/15 px-1 text-[8px] font-bold uppercase text-accent">Soon</span>
+          <span className="text-[9px]">Soon</span>
         </div>
       ))}
     </nav>

@@ -40,11 +40,11 @@ export default function VariableRow({ environment, variable, onEnvironmentChange
   return (
     <tr className="border-t border-line/70">
       <td className="p-2 text-center"><input type="checkbox" checked={variable.enabled} disabled={busy} onChange={(e) => update({ enabled: e.target.checked })} className="h-3.5 w-3.5 accent-blue-500" title="Enabled" /></td>
-      <td><input value={key} onChange={(e) => setKey(e.target.value)} className="w-full bg-transparent px-2 py-2 font-mono text-[13px] outline-none" /></td>
+      <td><input value={key} onChange={(e) => setKey(e.target.value)} className="w-full bg-transparent px-2 py-1 font-mono text-[13px] outline-none" /></td>
       <td className="border-l border-line/70">
         <div className="flex items-center">
           <input type={masked ? 'password' : 'text'} value={masked ? '' : value ?? variable.value} placeholder={masked ? '•••••••• (secret)' : ''}
-            onChange={(e) => setValue(e.target.value)} className="w-full bg-transparent px-2 py-2 font-mono text-[13px] outline-none" />
+            onChange={(e) => setValue(e.target.value)} className="w-full bg-transparent px-2 py-1 font-mono text-[13px] outline-none" />
           {variable.sensitive && <button onClick={toggleReveal} title={shown ? 'Hide' : 'Reveal'} className="px-2 text-muted hover:text-ink"><Icon name={shown ? 'eyeOff' : 'eye'} /></button>}
         </div>
       </td>

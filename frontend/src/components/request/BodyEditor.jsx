@@ -13,10 +13,10 @@ export default function BodyEditor({ value, onChange }) {
   return (
     <div className="flex h-full min-h-40 flex-col gap-2">
       <div className="flex items-center justify-between text-xs">
-        <span className="rounded bg-panel2 px-2 py-1 text-muted">raw · JSON</span>
+        <span className="rounded bg-panel2 px-2 py-1 text-muted">Raw JSON</span>
         <div className="flex items-center gap-3">
-          {value.trim() && <span className={valid ? 'text-emerald-400' : 'text-amber-400'}>{valid ? '✓ valid JSON' : 'Invalid JSON'}</span>}
-          <button onClick={beautify} disabled={!valid || !value.trim()} className="text-brand2 hover:underline disabled:opacity-40">Beautify</button>
+          {value.trim() && <span className={valid ? 'text-emerald-400' : 'text-amber-400'}>{valid ? 'Valid JSON' : 'Invalid JSON'}</span>}
+          <button onClick={beautify} disabled={!valid || !value.trim()} className="text-ink hover:underline disabled:opacity-40">Beautify</button>
         </div>
       </div>
       <textarea value={value} onChange={(e) => onChange(e.target.value)} spellCheck={false}

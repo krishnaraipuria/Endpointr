@@ -11,7 +11,7 @@ const GoogleLogo = () => (
 
 export default function GoogleButton() {
   return (
-    <a href={userApi.googleUrl} className="mt-6 flex items-center justify-center gap-3 rounded-lg border border-line bg-white py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100">
+    <a href={userApi.googleUrl} className="mt-4 flex items-center justify-center gap-3 rounded-lg border border-line bg-white py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100">
       <GoogleLogo /> Continue with Google
     </a>
   )

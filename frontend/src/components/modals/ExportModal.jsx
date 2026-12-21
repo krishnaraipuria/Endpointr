@@ -27,7 +27,7 @@ export default function ExportModal({ collection, onClose }) {
 
   return (
     <Modal title={`Export “${collection.name}”`} onClose={onClose}>
-      <p className="text-sm text-muted">Downloads a Postman Collection v2.1 JSON file. For safety, credentials are left out of the file unless they are <code className="font-mono text-xs text-brand2">{'{{variables}}'}</code>.</p>
+      <p className="text-sm text-muted">Downloads a Postman Collection v2.1 JSON file. For safety, credentials are left out of the file unless they are <code className="font-mono text-xs text-ink">{'{{variables}}'}</code>.</p>
       <label className="mt-4 block"><span className="mb-1.5 block text-xs text-muted">Include variables from environment (optional)</span>
         <select value={environmentId} onChange={(e) => setEnvironmentId(e.target.value)} className={inputCls}>
           <option value="">None</option>

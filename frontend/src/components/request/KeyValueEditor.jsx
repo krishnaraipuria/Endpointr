@@ -28,8 +28,8 @@ export default function KeyValueEditor({ rows, onChange, keyPlaceholder = 'Key',
                 <td className="p-2 text-center">
                   <input type="checkbox" checked={row.enabled} onChange={(e) => update(row.id, { enabled: e.target.checked })} className="h-3.5 w-3.5 accent-blue-500" />
                 </td>
-                <td><input value={row.key} onChange={(e) => update(row.id, { key: e.target.value })} placeholder={isLast ? keyPlaceholder : ''} className="w-full bg-transparent px-2 py-2 font-mono text-[13px] outline-none" /></td>
-                <td className="border-l border-line/70"><input value={row.value} onChange={(e) => update(row.id, { value: e.target.value })} placeholder={isLast ? valuePlaceholder : ''} className="w-full bg-transparent px-2 py-2 font-mono text-[13px] outline-none" /></td>
+                <td><input value={row.key} onChange={(e) => update(row.id, { key: e.target.value })} placeholder={isLast ? keyPlaceholder : ''} className="w-full bg-transparent px-2 py-1 font-mono text-[13px] outline-none" /></td>
+                <td className="border-l border-line/70"><input value={row.value} onChange={(e) => update(row.id, { value: e.target.value })} placeholder={isLast ? valuePlaceholder : ''} className="w-full bg-transparent px-2 py-1 font-mono text-[13px] outline-none" /></td>
                 <td className="text-center">{(row.key || row.value) && <button onClick={() => remove(row.id)} className="text-muted hover:text-red-400"><Icon name="x" className="w-3.5 h-3.5" /></button>}</td>
               </tr>
             )

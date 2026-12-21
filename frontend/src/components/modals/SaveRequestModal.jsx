@@ -42,7 +42,7 @@ export default function SaveRequestModal({ tab, collections, structures, loadStr
         <label className="block"><span className="mb-1.5 block text-xs text-muted">Collection</span>
           <select value={collectionId} onChange={(e) => setCollectionId(e.target.value)} className={inputCls}>
             {collections.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-            <option value="new">＋ New collection…</option>
+            <option value="new">New collection…</option>
           </select>
         </label>
         {isNewCollection && <label className="block"><span className="mb-1.5 block text-xs text-muted">New collection name</span><input value={newCollectionName} onChange={(e) => setNewCollectionName(e.target.value)} className={inputCls} /></label>}

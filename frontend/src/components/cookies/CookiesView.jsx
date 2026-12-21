@@ -31,7 +31,7 @@ export default function CookiesView() {
   const failWithToast = (e) => { toast(e.message, 'err'); throw e }
 
   return (
-    <div className="h-full overflow-auto p-6">
+    <div className="h-full overflow-auto p-4">
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -53,7 +53,7 @@ export default function CookiesView() {
           {groups.map(([domain, list]) => (
             <div key={domain} className="overflow-hidden rounded-xl border border-line">
               <div className="flex items-center justify-between bg-panel2 px-4 py-2.5">
-                <span className="flex items-center gap-2 text-sm font-medium"><Icon name="globe" className="w-4 h-4 text-brand2" />{domain}<span className="text-xs font-normal text-muted">{list.length}</span></span>
+                <span className="flex items-center gap-2 text-sm font-medium"><Icon name="globe" className="w-4 h-4 text-ink" />{domain}<span className="text-xs font-normal text-muted">{list.length}</span></span>
                 <button onClick={() => setModal({ kind: 'confirm', title: `Delete cookies for ${domain}`, message: 'Remove all cookies for this domain?', run: () => cookieApi.removeByDomain(domain).then(load).catch(failWithToast) })} className="text-xs text-muted hover:text-red-400">Delete domain</button>
               </div>
               <table className="w-full text-sm">
@@ -67,7 +67,7 @@ export default function CookiesView() {
                         <div>{c.expiresAt ? `exp ${new Date(c.expiresAt).toLocaleString()}` : 'session'}</div>
                       </td>
                       <td className="whitespace-nowrap p-2 text-right">
-                        <button onClick={() => setModal({ kind: 'cookie', cookie: c })} className="p-1 text-muted hover:text-ink"><Icon name="edit" className="w-3.5 h-3.5" /></button>
+                        <button aria-label="Edit cookie" onClick={() => setModal({ kind: 'cookie', cookie: c })} className="p-1 text-muted hover:text-ink"><Icon name="edit" className="w-3.5 h-3.5" /></button>
                         <button onClick={() => cookieApi.removeById(c._id).then(load).catch((e) => toast(e.message, 'err'))} className="p-1 text-muted hover:text-red-400"><Icon name="trash" className="w-3.5 h-3.5" /></button>
                       </td>
                     </tr>

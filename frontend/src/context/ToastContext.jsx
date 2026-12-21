@@ -17,7 +17,7 @@ export function ToastProvider({ children }) {
       {children}
       <div className="fixed bottom-10 right-4 z-[60] flex flex-col gap-2">
         {toasts.map((t) => (
-          <div key={t.id} className={`fade-up max-w-sm rounded-xl border px-4 py-2.5 text-sm shadow-xl ${t.kind === 'err' ? 'border-red-500/30 bg-red-950/80 text-red-200' : 'border-line bg-panel2'}`}>
+          <div key={t.id} className={`fade-up max-w-sm rounded-xl border px-4 py-2.5 text-sm shadow-lg ${t.kind === 'err' ? 'border-red-500/30 bg-[#2a1416] text-red-200' : 'border-line bg-panel2'}`}>
             {t.message}
           </div>
         ))}

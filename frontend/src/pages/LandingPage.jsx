@@ -7,7 +7,7 @@ import RoadmapSection from '../components/landing/RoadmapSection'
 
 export default function LandingPage() {
   return (
-    <div className="landing-page min-h-full bg-bg text-ink">
+    <div className="min-h-full bg-bg text-ink">
       <LandingNavbar />
       <HeroSection />
       <FeaturesSection />

@@ -60,10 +60,10 @@ export default function ImportModal({ onImported, onClose }) {
     <Modal title="Import collection" onClose={onClose} width="max-w-xl">
       <div onDragOver={(e) => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); readFile(e.dataTransfer.files[0]) }}
-        className={`grid place-items-center rounded-xl border border-dashed px-4 py-8 text-center transition ${dragging ? 'border-brand bg-brand/10' : 'border-line'}`}>
+        className={`grid place-items-center rounded-xl border border-dashed px-4 py-8 text-center transition ${dragging ? 'border-accent bg-accent/10' : 'border-line'}`}>
         <Icon name="upload" className="mb-2 h-7 w-7 text-muted" />
         <div className="font-medium">Drop a collection file here</div>
-        <div className="text-sm text-muted">or <button onClick={() => fileInput.current.click()} className="text-brand2 hover:underline">choose a .json file</button></div>
+        <div className="text-sm text-muted">or <button onClick={() => fileInput.current.click()} className="text-ink hover:underline">choose a .json file</button></div>
         <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={(e) => readFile(e.target.files[0])} />
       </div>
       <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="…or paste Postman Collection v2.1 JSON" rows={6} spellCheck={false} className={`${inputCls} mt-3 resize-none font-mono text-xs`} />

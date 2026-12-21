@@ -79,7 +79,7 @@ export default function CollectionsPanel({
       <div className="flex items-center gap-2 p-3">
         <div className="relative flex-1">
           <Icon name="search" className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search requests" className="w-full rounded-lg border border-line bg-bg py-1.5 pl-8 pr-2 text-sm outline-none focus:border-brand" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search requests" className="w-full rounded-lg border border-line bg-bg py-1.5 pl-8 pr-2 text-sm outline-none focus:border-accent" />
         </div>
         <button onClick={onNewCollection} title="New collection" className="rounded-lg border border-line p-1.5 text-muted hover:bg-panel2 hover:text-ink"><Icon name="plus" /></button>
       </div>

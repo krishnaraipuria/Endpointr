@@ -30,10 +30,10 @@ export default function RequestNode({ request, depth, collectionId, tree }) {
 
   return (
     <div onClick={() => tree.openRequest(request)} style={{ paddingLeft: 10 + depth * 14 }}
-      className={`group flex cursor-pointer items-center gap-2 py-1.5 pr-1 text-sm hover:bg-white/5 ${isActive ? 'bg-white/[0.07] shadow-[inset_2px_0_0_var(--color-accent)]' : ''}`}>
+      className={`group flex cursor-pointer items-center gap-2 py-1 pr-1 text-sm hover:bg-white/5 ${isActive ? 'bg-white/[0.07] shadow-[inset_2px_0_0_var(--color-accent)]' : ''}`}>
       <span className={`w-9 shrink-0 text-[10px] font-bold ${methodColor(request.method)}`}>{methodShort(request.method)}</span>
       <span className="min-w-0 flex-1 truncate">{request.name}</span>
-      <span className="opacity-0 group-hover:opacity-100">
+      <span className="opacity-0 focus-within:opacity-100 group-hover:opacity-100">
         <Menu items={[
           { label: 'Rename', icon: 'edit', onClick: rename },
           { label: 'Duplicate', icon: 'copy', onClick: duplicate },

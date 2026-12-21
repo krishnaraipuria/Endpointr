@@ -23,17 +23,17 @@ export default function EnvironmentsView() {
   const isActive = environment && environment._id === activeId
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[240px_1fr]">
+    <div className="grid h-full min-h-0 grid-cols-[220px_1fr]">
       <div className="flex min-h-0 flex-col border-r border-line">
         <div className="flex items-center justify-between p-3">
-          <span className="text-xs font-medium uppercase tracking-wider text-muted">Environments</span>
+          <span className="text-[13px] font-medium">Environments</span>
           <button onClick={() => setModal('create')} className="rounded-lg border border-line p-1.5 text-muted hover:bg-panel2 hover:text-ink"><Icon name="plus" /></button>
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
           {environments.length === 0 && <EmptyState>No environments yet.</EmptyState>}
           {environments.map((e) => (
             <button key={e._id} onClick={() => setSelectedId(e._id)}
-              className={`flex w-full items-center justify-between px-3 py-2.5 text-left text-sm hover:bg-white/5 ${environment?._id === e._id ? 'bg-white/[0.07] shadow-[inset_2px_0_0_var(--color-accent)]' : ''}`}>
+              className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-sm hover:bg-white/5 ${environment?._id === e._id ? 'bg-white/[0.07] shadow-[inset_2px_0_0_var(--color-accent)]' : ''}`}>
               <span className="flex min-w-0 items-center gap-2">
                 {e._id === activeId && <i className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" title="Active environment" />}
                 <span className="truncate">{e.name}</span>
@@ -44,7 +44,7 @@ export default function EnvironmentsView() {
         </div>
       </div>
 
-      <div className="min-h-0 overflow-auto p-6">
+      <div className="min-h-0 overflow-auto p-4">
         {!environment ? (
           <EmptyState><Icon name="env" className="mx-auto mb-3 h-8 w-8 opacity-40" />Create an environment to store reusable variables.</EmptyState>
         ) : (
@@ -59,7 +59,7 @@ export default function EnvironmentsView() {
               </div>
             </div>
             <p className="mt-2 text-sm text-muted">
-              Use <code className="rounded bg-panel2 px-1.5 py-0.5 font-mono text-xs text-brand2">{'{{name}}'}</code> in a request URL. Only <b className="text-ink">enabled</b> variables of the <b className="text-ink">active</b> environment (picker in the top bar) are used. Values are encrypted at rest; secret ones are masked.
+              Use <code className="rounded bg-panel2 px-1.5 py-0.5 font-mono text-xs text-ink">{'{{name}}'}</code> in a request URL. Only <b className="text-ink">enabled</b> variables of the <b className="text-ink">active</b> environment (picker in the top bar) are used. Values are encrypted at rest; secret ones are masked.
             </p>
 
             <div className="mt-5 overflow-hidden rounded-xl border border-line">
