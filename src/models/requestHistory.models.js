@@ -39,6 +39,10 @@ const requestHistorySchema= new Schema(
         statusCode:{
             type:Number,
             required:true
+        },
+        testResults:{
+            type:Schema.Types.Mixed,
+            default:null
         }
     },{timestamps:true}
 )

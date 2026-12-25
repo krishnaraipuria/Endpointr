@@ -78,7 +78,30 @@ const requestSchema=new Schema(
                     default:"header"
                 }
             }
-        }
+        },
+        tests:[
+            {
+                name:{type:String,requeired:true},
+                target:{
+                    type:String,
+                    enum:["statusCode", "statusText", "responseTime", "responseBody","header"],
+                    required:true
+                },
+                field:{
+                    type:String,
+                    default:null
+                },
+                expectedValue:mongoose.Schema.Types.Mixed,
+                enabled:{type:Boolean,default:true},
+                operator:{
+                    type:String,
+                    enum:["equals","notEquals","greaterThan", "lessThan","contains","exists","notExists","typeOf","greaterThanOrEqual","lessThanOrEqual"],
+                    default:"equals"
+                }
+
+            }
+        ],
+
     },{timestamps:true}
 )
 export const Request=mongoose.model("Request",requestSchema);
