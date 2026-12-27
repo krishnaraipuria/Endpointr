@@ -32,13 +32,14 @@ Endpointr is a full-stack API development and testing platform inspired by Postm
 - **API Request Builder:** Create and execute HTTP requests with configurable methods, URLs, headers, query parameters, and JSON request bodies.
 - **Collections & Folders:** Organize API requests into collections and recursively nested folders.
 - **Saved Requests:** Create, edit, duplicate, move, and reuse API requests.
-- **Request History:** Track previous API executions with response details and execution time.
+- **Request History:** Track previous API executions with response details, execution time, and historical assertion results.
 - **Cookie Manager:** Automatically extract, encrypt, store, and forward cookies with domain matching, path matching, and expiry handling.
 - **Environment Variables:** Manage reusable variables with AES-256-GCM encryption, sensitive value masking, environment switching, and runtime placeholder resolution.
 - **Response Viewer:** Inspect HTTP response status, headers, body, size, and response time.
 - **Request Authentication:** Support Bearer Token, Basic Auth, API Keys, and No Auth with encrypted credential storage.
 - **Import & Export:** Import and export collections using [Postman Collection v2.1 JSON](https://schema.getpostman.com/json/collection/v2.1.0/collection.json) format.
-
+- **Automated API Testing:** Rule-based assertions with 10 comparison operators for status codes, response times, headers, and nested JSON fields.
+- **Test Results & Saved Assertions:** Automatic pass/fail results, quick test presets, reusable assertions, and historical test results.
 ## Screenshots
 
 ### API Workspace
