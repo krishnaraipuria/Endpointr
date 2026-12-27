@@ -3,6 +3,7 @@
 import { uid } from '../utils/id.utils'
 import { emptyRow, objectFromRows, rowsFromObject } from './keyValue.service'
 import { defaultAuth, normalizeAuth } from './requestAuth.service'
+import { testsFromApi, testsToApi } from './test.service'
 
 export const createTab = (patch = {}) => ({
   id: uid(),
@@ -13,6 +14,7 @@ export const createTab = (patch = {}) => ({
   headers: [emptyRow()],
   bodyText: '',
   auth: defaultAuth(),
+  tests: [],
   requestId: null,
   collectionId: null,
   folderId: null,
@@ -36,6 +38,7 @@ export const tabFromSavedRequest = (request) =>
     headers: rowsFromObject(request.headers),
     bodyText: bodyToText(request.body),
     auth: normalizeAuth(request.auth),
+    tests: testsFromApi(request.tests),
     requestId: request._id,
     collectionId: request.collectionId,
     folderId: request.folderId || null,
@@ -56,6 +59,7 @@ export const tabFromHistory = (entry) =>
       headers: {},
       data: entry.responseData,
       responseTime: entry.timeTaken,
+      testResults: entry.testResults,
     },
   })
 
@@ -79,6 +83,7 @@ export function buildExecutePayload(tab, environmentId) {
     params: objectFromRows(tab.params),
     body: parseJsonBody(tab.bodyText),
     auth: tab.auth,
+    tests: testsToApi(tab.tests),
     ...(useSavedAuth && { requestId: tab.requestId, useSavedAuth: true }),
     ...(environmentId && { enviromentId: environmentId }), 
   }
@@ -93,4 +98,5 @@ export const buildSavePayload = (tab) => ({
   params: objectFromRows(tab.params),
   body: parseJsonBody(tab.bodyText),
   auth: tab.auth,
+  tests: testsToApi(tab.tests),
 })

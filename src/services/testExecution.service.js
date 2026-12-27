@@ -66,7 +66,7 @@ const executeTests=(tests=[],response)=>{
         }
         else if(test.target==="responseTime"){
             testResults[test.name]=evaluateAssertion({
-                actualValue:response.timeTaken,
+                actualValue:response.responseTime,
                 expectedValue:test.expectedValue,
                 operator:test.operator
             });

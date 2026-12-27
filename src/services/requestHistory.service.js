@@ -1,7 +1,7 @@
 import {RequestHistory} from "../models/requestHistory.models.js";
 import {ApiError} from "../utils/ApiError.js";
 
-const saveInHistory=async({userId, method, url, sendData, responseData, timeTaken, statusCode})=> {
+const saveInHistory=async({userId, method, url, sendData, responseData, timeTaken, statusCode,testResults})=> {
     if (!userId || !method || !url ||
         timeTaken === undefined || statusCode === undefined) {
         throw new ApiError(400, "Required history details are missing");
@@ -13,7 +13,8 @@ const saveInHistory=async({userId, method, url, sendData, responseData, timeTake
         sendData,
         responseData,
         timeTaken,
-        statusCode
+        statusCode,
+        testResults
     });
     
     if (!history) {

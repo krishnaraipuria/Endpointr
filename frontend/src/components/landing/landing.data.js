@@ -5,6 +5,7 @@ export const PRIMARY_FEATURES = [
   ['bolt', 'Build, send & debug API requests', 'Configure headers, parameters, and bodies, then debug with formatted responses, status, and timing.'],
   ['collections', 'Collections & reusable requests', 'Save reusable requests in nested folders, then import or export collections in Postman v2.1 format.'],
   ['env', 'Switch environments without editing requests', 'Switch configured environments and reuse URL variables while sensitive values stay encrypted and masked.'],
+  ['test', 'Automated API testing', 'Assert on status, timing, headers and JSON fields, and see pass or fail on every send.'],
 ]
 
 export const SUPPORTING_FEATURES = [
@@ -19,5 +20,4 @@ export const SUPPORTING_FEATURES = [
 export const UPCOMING = [
   ['workspace', 'Workspaces', 'Organise projects and collaborate with other developers.'],
   ['docs', 'API documentation', 'Generate and manage API documentation straight from your collections.'],
-  ['test', 'Request testing', 'Validate API responses and keep reusable test configurations.'],
 ]

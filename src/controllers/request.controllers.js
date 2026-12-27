@@ -16,14 +16,16 @@ import {decryptAuth,mergeAuth} from "../utils/requestAuth.js";
 import {executeTests} from "../services/testExecution.service.js";
 
 const executeRequest=asyncHandler(async(req,res)=>{
-    const {method,url,headers,body,params,requestId,useSavedAuth=false}=req.body;
+    const {method,url,headers,body,params,requestId,useSavedAuth=false,tests=[]}=req.body;
     const {enviromentId}=req.body;
     let {auth}=req.body;
 
     if(!method || !url){
         throw new ApiError(400,"Method and url are required");
     }
-
+    if(!Array.isArray(tests)){
+        throw new ApiError(400,"Tests must be an array");
+    }
     if(typeof method!=="string" ||
         !["GET","POST","PUT","PATCH","DELETE","OPTIONS","HEAD"]
         .includes(method.toUpperCase())){
@@ -98,6 +100,8 @@ const executeRequest=asyncHandler(async(req,res)=>{
     if(!response){
         throw new ApiError(500,"Failed to execute the request");
     }
+    const testResults=tests.length>0 ? executeTests(tests,response) : null;
+
     const history=await saveInHistory({
         userId:req.user._id,
         method:normalizedMethod,
@@ -109,7 +113,8 @@ const executeRequest=asyncHandler(async(req,res)=>{
         },
         responseData:response.data,
         timeTaken:response.responseTime,
-        statusCode:response.status
+        statusCode:response.status,
+        testResults:testResults
     });
 
     if(!history){
@@ -122,7 +127,8 @@ const executeRequest=asyncHandler(async(req,res)=>{
         url:newUrl,
         headers:response.headers,
         data:response.data,
-        responseTime:response.responseTime
+        responseTime:response.responseTime,
+        testResults:testResults
     },"Request executed successfully"));
 })
 

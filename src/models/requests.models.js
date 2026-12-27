@@ -81,7 +81,7 @@ const requestSchema=new Schema(
         },
         tests:[
             {
-                name:{type:String,requeired:true},
+                name:{type:String,required:true},
                 target:{
                     type:String,
                     enum:["statusCode", "statusText", "responseTime", "responseBody","header"],

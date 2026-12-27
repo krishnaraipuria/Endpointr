@@ -15,6 +15,7 @@ import { PromptModal } from '../components/common/PromptModal'
 import RequestBuilder from '../components/request/RequestBuilder'
 import ResponsePanel from '../components/response/ResponsePanel'
 import RequestTabsBar from '../components/workspace/RequestTabsBar'
+import Splitter from '../components/common/Splitter'
 import SideRail from '../components/workspace/SideRail'
 import StatusBar from '../components/workspace/StatusBar'
 import TopBar from '../components/workspace/TopBar'
@@ -22,6 +23,7 @@ import { WORKSPACE_SECTIONS as SECTIONS } from '../constants/app.constants'
 import { EnvironmentProvider } from '../context/EnvironmentContext'
 import { useCollections } from '../hooks/useCollections'
 import { useEnvironments } from '../hooks/useEnvironments'
+import { MIN, usePaneSizes } from '../hooks/usePaneSizes'
 import { useHealthCheck } from '../hooks/useHealthCheck'
 import { useRequestTabs } from '../hooks/useRequestTabs'
 import { useSaveRequest } from '../hooks/useSaveRequest'
@@ -40,6 +42,7 @@ function Workspace() {
   const [section, setSection] = useState(SECTIONS.collections)
   const [historyVersion, setHistoryVersion] = useState(0)
   const [modal, setModal] = useState(null) 
+  const panes = usePaneSizes()
 
   const sendRequest = useSendRequest({ patchTab, activeEnvironmentId, onSent: () => setHistoryVersion((v) => v + 1) })
   const saveRequest = useSaveRequest({ patchTab, refreshCollections, loadStructure })
@@ -86,7 +89,7 @@ function Workspace() {
         <SideRail section={section} onChange={setSection} />
 
         {showsRequests && (
-          <aside className="w-72 shrink-0 border-r border-line bg-panel/60">
+          <aside ref={panes.sideRef} style={{ width: panes.sizes.side }} className="max-w-[50vw] shrink-0 bg-panel/60">
             {section === SECTIONS.collections ? (
               <CollectionsPanel
                 collections={collections} structures={structures} loadStructure={loadStructure} refresh={refreshCollections}
@@ -100,6 +103,9 @@ function Workspace() {
             )}
           </aside>
         )}
+        {showsRequests && (
+          <Splitter axis="x" label="Resize sidebar" onDrag={panes.dragSide} onStep={panes.stepSide} onReset={panes.resetSide} />
+        )}
 
         <main className="flex min-w-0 flex-1 flex-col">
           {section === SECTIONS.environments && <EnvironmentsView />}
@@ -107,12 +113,13 @@ function Workspace() {
           {showsRequests && (
             <>
               <RequestTabsBar tabs={tabs} activeId={active.id} onSelect={setActiveId} onClose={closeTab} onAdd={openNewTab} />
-              <div className="flex min-h-0 flex-1 flex-col">
-                <div className="min-h-0 flex-[1_1_50%] overflow-hidden">
+              <div ref={panes.splitRef} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                <div className="overflow-hidden" style={{ flex: panes.sizes.top ? `0 1 ${panes.sizes.top}px` : '1 1 0', minHeight: MIN.request }}>
                   <RequestBuilder key={active.id} tab={active} onChange={(patch) => patchTab(active.id, patch)}
                     onSend={handleSend} onSave={handleSave} onRevealAuth={handleRevealAuth} />
                 </div>
-                <div className="min-h-0 flex-[1_1_50%]"><ResponsePanel key={active.id} tab={active} /></div>
+                <Splitter axis="y" label="Resize response" onDrag={panes.dragTop} onStep={panes.stepTop} onReset={panes.resetTop} />
+                <div className="flex-[1_1_0]" style={{ minHeight: MIN.response }}><ResponsePanel key={active.id} tab={active} /></div>
               </div>
             </>
           )}

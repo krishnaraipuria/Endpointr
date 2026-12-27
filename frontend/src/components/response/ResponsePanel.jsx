@@ -7,10 +7,12 @@ import { formatBytes } from '../../utils/format.utils'
 import { statusColor } from '../../utils/http.utils'
 import ResponseError from './ResponseError'
 import LatencyRuler from './LatencyRuler'
+import TestResults from './TestResults'
+import { summarizeResults } from '../../services/test.service'
 
 export default function ResponsePanel({ tab }) {
   const toast = useToast()
-  const [view, setView] = useState('body') // body | headers
+  const [view, setView] = useState('body') // body | headers | tests
   const [mode, setMode] = useState('pretty') // pretty | raw
   const { response, loading, error } = tab
 
@@ -18,13 +20,14 @@ export default function ResponsePanel({ tab }) {
   const headers = response ? Object.entries(response.headers || {}) : []
   const size = response ? sizeOf(response.data) : null
   const isJson = response && typeof response.data !== 'string'
+  const summary = summarizeResults(response?.testResults)
 
   const copy = () => navigator.clipboard.writeText(text).then(() => toast('Response copied'))
 
   return (
-    <div className="flex h-full min-h-0 flex-col border-t border-line bg-panel">
-      <div className="flex items-center gap-1 border-b border-line px-4">
-        {[['body', 'Body'], ['headers', `Headers${response ? ` (${headers.length})` : ''}`]].map(([key, label]) => (
+    <div className="flex h-full min-h-0 flex-col bg-panel">
+      <div className="flex flex-wrap items-center gap-1 border-b border-line px-4">
+        {[['body', 'Body'], ['headers', `Headers${response ? ` (${headers.length})` : ''}`], ['tests', `Test results${summary ? ` (${summary.passed}/${summary.run})` : ''}`]].map(([key, label]) => (
           <button key={key} onClick={() => setView(key)}
             className={`-mb-px border-b-2 px-3 py-1.5 text-[13px] ${view === key ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'}`}>{label}</button>
         ))}
@@ -37,6 +40,11 @@ export default function ResponsePanel({ tab }) {
         )}
         <div className="ml-auto flex items-center gap-4 text-xs">
           {response && <>
+            {summary?.run > 0 && (
+              <button onClick={() => setView('tests')} className={`font-semibold ${summary.failed ? 'text-red-300' : 'text-emerald-300'}`}>
+                {summary.failed ? `${summary.failed} failed` : 'All tests passed'}
+              </button>
+            )}
             <span className="text-muted">Status: <b className={statusColor(response.status)}>{response.status} {response.statusText}</b></span>
             <span className="text-muted">Size: <b className="text-ink">{formatBytes(size)}</b></span>
             <button onClick={copy} title="Copy response" className="rounded p-1 text-muted hover:bg-white/5 hover:text-ink"><Icon name="copy" /></button>
@@ -59,6 +67,7 @@ export default function ResponsePanel({ tab }) {
             <pre className="p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-all"
               dangerouslySetInnerHTML={{ __html: isJson ? highlightJson(text) : escapeHtml(text) }} />
           )}
+          {!loading && response && view === 'tests' && <TestResults response={response} />}
           {!loading && response && view === 'headers' && (
             <table className="w-full text-sm">
               <tbody>

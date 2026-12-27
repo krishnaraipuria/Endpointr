@@ -20,7 +20,8 @@ export function useSendRequest({ patchTab, activeEnvironmentId, onSent }) {
     patchTab(tab.id, { loading: true, error: null }, false)
     try {
       const response = await requestApi.execute(payload)
-      patchTab(tab.id, { loading: false, response, error: null }, false)
+      // Keep the tests that were actually sent, so results still match if the editor changes later.
+      patchTab(tab.id, { loading: false, response: { ...response, sentTests: payload.tests }, error: null }, false)
       onSent?.()
     } catch (error) {
       patchTab(tab.id, { loading: false, response: null, error: error.message }, false)

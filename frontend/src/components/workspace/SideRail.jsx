@@ -8,7 +8,7 @@ const SECTIONS = [
   [S.history, 'History', 'history'],
   [S.cookies, 'Cookies', 'cookie'],
 ]
-const COMING_SOON = [['Workspaces', 'workspace'], ['API Docs', 'docs'], ['Tests', 'test']]
+const COMING_SOON = [['Workspaces', 'workspace'], ['API Docs', 'docs']]
 
 export default function SideRail({ section, onChange }) {
   return (

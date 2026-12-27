@@ -1,10 +1,10 @@
-// Top half of the workspace: name + Save, URL bar, and the Params / Authorization / Headers / Body tabs.
 import { useState } from 'react'
 import { Button } from '../common/Button'
 import { Icon } from '../common/Icon'
 import AuthEditor from './AuthEditor'
 import BodyEditor from './BodyEditor'
 import KeyValueEditor from './KeyValueEditor'
+import TestsEditor from './TestsEditor'
 import UrlBar from './UrlBar'
 
 const countEnabled = (rows) => rows.filter((row) => row.enabled && row.key.trim()).length
@@ -17,6 +17,7 @@ export default function RequestBuilder({ tab, onChange, onSend, onSave, onReveal
     ['auth', 'Authorization', tab.auth.type !== 'none' ? '•' : 0],
     ['headers', 'Headers', countEnabled(tab.headers)],
     ['body', 'Body', tab.bodyText.trim() ? '•' : 0],
+    ['tests', 'Tests', tab.tests.length],
   ]
 
   return (
@@ -48,6 +49,7 @@ export default function RequestBuilder({ tab, onChange, onSend, onSave, onReveal
         {section === 'auth' && <AuthEditor auth={tab.auth} onChange={(auth) => onChange({ auth })} canReveal={Boolean(tab.requestId && tab.collectionId)} onReveal={onRevealAuth} />}
         {section === 'headers' && <KeyValueEditor rows={tab.headers} onChange={(headers) => onChange({ headers })} />}
         {section === 'body' && <BodyEditor value={tab.bodyText} onChange={(bodyText) => onChange({ bodyText })} />}
+        {section === 'tests' && <TestsEditor tests={tab.tests} onChange={(tests) => onChange({ tests })} />}
       </div>
     </div>
   )

@@ -7,6 +7,7 @@ import { EmptyState } from '../common/EmptyState'
 import { Icon } from '../common/Icon'
 import { Spinner } from '../common/Spinner'
 import { useToast } from '../../hooks/useToast'
+import { summarizeResults } from '../../services/test.service'
 import { timeAgo } from '../../utils/format.utils'
 import { methodColor, methodShort, statusColor } from '../../utils/http.utils'
 
@@ -46,7 +47,9 @@ export default function HistoryPanel({ refreshKey, onOpen }) {
 
       <div className="min-h-0 flex-1 overflow-auto pb-4">
         {!loading && items.length === 0 && <EmptyState>Requests you send will show up here.</EmptyState>}
-        {items.map((h) => (
+        {items.map((h) => {
+          const tests = summarizeResults(h.testResults)
+          return (
           <div key={h._id} onClick={() => onOpen(h)} className="group cursor-pointer border-b border-line/40 px-3 py-1.5 hover:bg-white/5">
             <div className="flex items-center gap-2 text-sm">
               <span className={`w-9 shrink-0 text-[10px] font-mono font-semibold ${methodColor(h.method)}`}>{methodShort(h.method)}</span>
@@ -55,9 +58,11 @@ export default function HistoryPanel({ refreshKey, onOpen }) {
             </div>
             <div className="mt-1 flex gap-3 pl-11 text-[11px] text-muted">
               <b className={statusColor(h.statusCode)}>{h.statusCode}</b><span>{h.timeTaken} ms</span><span>{timeAgo(h.createdAt)}</span>
+              {tests?.run > 0 && <span className={tests.failed ? 'text-red-300' : 'text-emerald-300'}>{tests.passed}/{tests.run} tests</span>}
             </div>
           </div>
-        ))}
+          )
+        })}
         {loading && <div className="grid place-items-center py-6 text-muted"><Spinner /></div>}
         {hasMore && !loading && <div className="p-3"><Button className="w-full" onClick={() => load(page + 1, false)}>Load more</Button></div>}
       </div>

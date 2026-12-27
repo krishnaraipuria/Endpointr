@@ -8,7 +8,7 @@ import {encryptAuth,decryptAuth,maskAuth,mergeAuth} from "../utils/requestAuth.j
 
 const addRequestInCollections=asyncHandler(async(req,res)=>{
     const {collectionId}=req.params;
-    let {name,description}=req.body;
+    let {name,description,tests=[]}=req.body;
     if(!name){
         name="New Request"
     }
@@ -16,23 +16,37 @@ const addRequestInCollections=asyncHandler(async(req,res)=>{
     if(!collectionId){
         throw new ApiError(400, "CollectionId is required")
     }
+    const collection=await Collection.findOne({
+        _id:collectionId,
+        userId:req.user._id
+    })
+    if(!collection){
+        throw new ApiError(404, "Collection not found")
+    }
+    if(!Array.isArray(tests)){
+        throw new ApiError(400,"Tests must be an array");
+    }
     const NewRequest=await Request.create({
         collectionId:collectionId,
         name:name,
         description:description,
+        tests:tests
     })
     res.status(201).json(new ApiResponse(201,NewRequest, "Request added successfully"))
 })
 
 const UpdateRequest=asyncHandler(async(req,res)=>{
     const {requestId,collectionId}=req.params;
-    let {name,description,method,url,headers,body,params,auth}=req.body;
+    let {name,description,method,url,headers,body,params,auth,tests}=req.body;
 
     if(!collectionId){
         throw new ApiError(400,"CollectionId is required")
     }
     if(!requestId){
         throw new ApiError(400,"RequestId is required")
+    }
+    if(tests!==undefined && !Array.isArray(tests)){
+        throw new ApiError(400,"Tests must be an array");
     }
 
     const collection=await Collection.findOne({ 
@@ -66,6 +80,7 @@ const UpdateRequest=asyncHandler(async(req,res)=>{
             headers:headers,
             body:body,
             params:params,
+            ...(tests!==undefined && {tests:tests}),
             ...(auth!==undefined && {
                 auth:encryptAuth(mergeAuth(auth,existingRequest.auth))
             })
@@ -104,7 +119,7 @@ const deleteRequest=asyncHandler(async(req,res)=>{
     if(!requestId){
         throw new ApiError(400, "RequestId is required")
     }
-    const request=await Request.findByIdAndDelete({
+    const request=await Request.findOneAndDelete({
         _id:requestId,
         collectionId:collectionId
     });
@@ -129,7 +144,7 @@ const getRequestById=asyncHandler(async(req,res)=>{
     if(!requestId){
         throw new ApiError(400, "RequestId is required")
     }
-    const request=await Request.findById({
+    const request=await Request.findOne({
         _id:requestId,
         collectionId:collectionId
     });
@@ -170,12 +185,15 @@ const getAllRequestsByCollectionId=asyncHandler(async(req,res)=>{
 
 const AddNewrequestToFolder=asyncHandler(async(req,res)=>{
     const {folderId,collectionId}=req.params;
-    let {name,description}=req.body;
+    let {name,description,tests=[]}=req.body;
     if(!collectionId){
         throw new ApiError(400, "CollectionId is required")
     }
     if(!folderId){
         throw new ApiError(400, "FolderId is required")
+    }
+    if(!Array.isArray(tests)){
+        throw new ApiError(400,"Tests must be an array");
     }
     const isExistingCollection=await Collection.findOne({
         _id:collectionId,
@@ -200,7 +218,8 @@ const AddNewrequestToFolder=asyncHandler(async(req,res)=>{
             name:name,
             description:description,
             collectionId:collectionId,
-            folderId:folderId
+            folderId:folderId,
+            tests:tests
         }
     )
     res.status(201).json(new ApiResponse(201,NewRequest, "Request added to folder successfully"))
